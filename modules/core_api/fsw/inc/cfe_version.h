@@ -26,7 +26,7 @@
 #define CFE_VERSION_H
 
 /* Development Build Macro Definitions */
-#define CFE_BUILD_NUMBER   1 /**< @brief Development: Number of development git commits since CFE_BUILD_BASELINE */
+#define CFE_BUILD_NUMBER   2
 #define CFE_BUILD_BASELINE "v7.0.2"
 #define CFE_BUILD_CODENAME "Draco" /**< @brief: Development: Code name for the current build */
 
