@@ -95,6 +95,8 @@ void Test_StartupAffinity(void)
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_OsDefaultGetError);
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_MaskSuccess);
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_MaskSetError);
+    TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_SetPrioritySuccess);
+    TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_SetPriorityError);
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_MaskGetError);
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_InvalidType);
     TA_UT_ADD_SUBTEST(Test_TA_SetStartupAffinity_TableFull);
@@ -699,6 +701,32 @@ void Test_TA_SetStartupAffinity_MaskSetError(void)
     UT_SetDeferredRetcode(UT_KEY(OS_TaskGetIdByName), 1, OS_SUCCESS);
     UT_SetDeferredRetcode(UT_KEY(OS_TaskAffinitySetAffinity), 1, OS_ERROR);
     UtAssert_INT32_EQ(CFE_TA_SetStartupAffinity("MSK_TASK"), CFE_TA_APP_SET_TASK_AFFINITY_FAILED);
+}
+
+void Test_TA_SetStartupAffinity_SetPrioritySuccess(void)
+{
+    uint8 StartupCounter = CFE_TA_Global.StartupCounter;
+
+    strncpy(CFE_TA_CpuTaskAffinity[0].TaskName, "DEF_TASK", CFE_MISSION_MAX_API_LEN);
+    CFE_TA_CpuTaskAffinity[0].SetPriority = true;
+    CFE_TA_CpuTaskAffinity[0].Priority    = 0;
+
+    UT_SetDeferredRetcode(UT_KEY(OS_TaskSetPriority), 1, OS_SUCCESS);
+    UtAssert_INT32_EQ(CFE_TA_SetStartupAffinity("DEF_TASK"), CFE_SUCCESS);
+    UtAssert_UINT8_EQ(CFE_TA_Global.StartupCounter, StartupCounter + 1);
+}
+
+void Test_TA_SetStartupAffinity_SetPriorityError(void)
+{
+    uint8 StartupErrorCounter = CFE_TA_Global.StartupErrorCounter;
+
+    strncpy(CFE_TA_CpuTaskAffinity[0].TaskName, "DEF_TASK", CFE_MISSION_MAX_API_LEN);
+    CFE_TA_CpuTaskAffinity[0].SetPriority = true;
+    CFE_TA_CpuTaskAffinity[0].Priority    = 0;
+
+    UT_SetDeferredRetcode(UT_KEY(OS_TaskSetPriority), 1, OS_ERROR);
+    UtAssert_INT32_EQ(CFE_TA_SetStartupAffinity("DEF_TASK"), CFE_TA_APP_PRIORITY_FAILED);
+    UtAssert_UINT8_EQ(CFE_TA_Global.StartupErrorCounter, StartupErrorCounter + 1);
 }
 
 void Test_TA_SetStartupAffinity_MaskGetError(void)
