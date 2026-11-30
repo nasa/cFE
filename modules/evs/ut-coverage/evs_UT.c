@@ -257,7 +257,7 @@ void Test_Init(void)
 
     /* Disable ports */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2 | CFE_EVS_EventOutput_PORT3 | CFE_EVS_EventOutput_PORT4;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -686,7 +686,7 @@ void Test_Ports(void)
 
     /* Test enabling all ports; reports implicitly via port output */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2 | CFE_EVS_EventOutput_PORT3 | CFE_EVS_EventOutput_PORT4;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
@@ -703,7 +703,7 @@ void Test_Ports(void)
 
     /* Disable all ports to cut down on unneeded output */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2 | CFE_EVS_EventOutput_PORT3 | CFE_EVS_EventOutput_PORT4;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -738,7 +738,7 @@ void Test_Ports(void)
 
     /* Test enabling a port 1 and 2, but not 3 and 4 (branch path coverage) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
@@ -747,7 +747,7 @@ void Test_Ports(void)
 
     /* Test enabling a port 3 and 4, but not 1 and 2 (branch path coverage) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT3 | CFE_EVS_EventOutput_PORT4;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
@@ -765,7 +765,7 @@ void Test_Ports(void)
 
     /* Test disabling a port 1 and 2, but not 3 and 4 (branch path coverage) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -774,7 +774,7 @@ void Test_Ports(void)
 
     /* Test disabling a port 3 and 4, but not 1 and 2 (branch path coverage) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT3 | CFE_EVS_EventOutput_PORT4;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,

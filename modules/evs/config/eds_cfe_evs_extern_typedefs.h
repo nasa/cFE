@@ -27,11 +27,4 @@
 
 #include "cfe_evs_eds_typedefs.h"
 
-#define CFE_EVS_MAKE_BITMASK(pos) (1 << ((pos) - 1))
-
-#define CFE_EVS_PORT1_BIT CFE_EVS_MAKE_BITMASK(CFE_EVS_EventOutput_PORT1)
-#define CFE_EVS_PORT2_BIT CFE_EVS_MAKE_BITMASK(CFE_EVS_EventOutput_PORT2)
-#define CFE_EVS_PORT3_BIT CFE_EVS_MAKE_BITMASK(CFE_EVS_EventOutput_PORT3)
-#define CFE_EVS_PORT4_BIT CFE_EVS_MAKE_BITMASK(CFE_EVS_EventOutput_PORT4)
-
 #endif /* CFE_EVS_EXTERN_TYPEDEFS_H */
