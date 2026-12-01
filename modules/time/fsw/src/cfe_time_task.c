@@ -143,7 +143,10 @@ static int32 CFE_TIME_TaskInit_SubscribeTone(CFE_SB_MsgId_t MsgId)
 static int32 CFE_TIME_TaskInit_CreateResources(const char *LogFunction)
 {
     int32 Status;
+
+#if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == false || CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
     int32 OsStatus;
+#endif
 
     Status = CFE_EVS_Register(NULL, 0, 0);
     if (Status != CFE_SUCCESS)
