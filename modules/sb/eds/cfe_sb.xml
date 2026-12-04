@@ -26,7 +26,7 @@
   <Package name="CFE_SB" shortDescription="NASA Core Flight System Software Bus">
     <DataTypeSet>
       <IntegerDataType name="MsgIdValue" shortDescription="Underlying value of an abstract MsgId">
-        <IntegerDataEncoding sizeInBits="${CFE_SB/MSGID_BIT_SIZE}" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="${CFE_SB/MSGID_BIT_SIZE}" encoding="unsigned" byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <Range>
           <MinMaxRange max="2 ^ (${CFE_SB/MSGID_BIT_SIZE})" min="0" rangeType="inclusiveMinExclusiveMax"/>
         </Range>
@@ -43,7 +43,7 @@
       </ContainerDataType>
 
       <IntegerDataType name="RouteId" shortDescription="A Software Bus route ID">
-        <IntegerDataEncoding sizeInBits="16" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="16" encoding="unsigned" byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <Range>
           <MinMaxRange max="65535" min="0" rangeType="inclusiveMinInclusiveMax"/>
         </Range>
