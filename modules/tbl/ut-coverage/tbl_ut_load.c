@@ -697,6 +697,7 @@ void Test_CFE_TBL_TableLoadCommon(void)
     CFE_TBL_CombinedFileHdr_t   FileHeader;
     CFE_TBL_RegistryRec_t      *RegRecPtr;
     CFE_TBL_AccessDescriptor_t *AccDescPtr;
+    CFE_TBL_LoadBuff_t         *LoadBuffPtr;
     CFE_TBL_TxnState_t          Txn;
     osal_id_t                   FileDescriptor;
     uint32                      IdValue;
@@ -954,6 +955,25 @@ void Test_CFE_TBL_TableLoadCommon(void)
                       CFE_TBL_ERR_NO_BUFFER_AVAIL);
     UT_TBL_EVENT_PENDING(&Txn, CFE_TBL_NO_WORK_BUFFERS_ERR_EID);
     UT_ResetState(UT_KEY(CFE_ResourceId_FindNextEx));
+
+    /* Test CFE_TBL_LoadContentFromFile with a partial load into a load buffer that
+     * already holds the whole active image: the content size must stay the size of
+     * that image, not shrink to the end of the loaded segment */
+    UT_InitData_TBL();
+    CFE_TBL_TxnClearEvents(&Txn);
+    LoadBuffPtr = UT_TBL_SetupLoadBuff(RegRecPtr, false, 0);
+    CFE_TBL_LoadBuffSetContentSize(LoadBuffPtr, sizeof(UT_Table1_t));
+    UT_SetDeferredRetcode(UT_KEY(OS_read), 2, 0);
+    CFE_UtAssert_SUCCESS(CFE_TBL_LoadContentFromFile(&Txn, FileDescriptor, sizeof(uint16), sizeof(uint16)));
+    UtAssert_UINT32_EQ(CFE_TBL_LoadBuffGetContentSize(LoadBuffPtr), sizeof(UT_Table1_t));
+
+    /* A partial load that extends past the current content grows it */
+    UT_InitData_TBL();
+    CFE_TBL_TxnClearEvents(&Txn);
+    CFE_TBL_LoadBuffSetContentSize(LoadBuffPtr, sizeof(uint32));
+    UT_SetDeferredRetcode(UT_KEY(OS_read), 2, 0);
+    CFE_UtAssert_SUCCESS(CFE_TBL_LoadContentFromFile(&Txn, FileDescriptor, sizeof(uint32), sizeof(uint32)));
+    UtAssert_UINT32_EQ(CFE_TBL_LoadBuffGetContentSize(LoadBuffPtr), sizeof(UT_Table1_t));
 
     /* Test CFE_TBL_ValidateLoadInProgress response where there is no load in progress */
     UT_InitData_TBL();
