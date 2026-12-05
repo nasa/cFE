@@ -43,11 +43,6 @@
        <LI> \subpage cfetimeugpoweron <BR>
        <LI> \subpage cfetimeugprocessor <BR>
     </UL>
-    <LI> \subpage cfetimeuginit <BR>
-    <UL>
-       <LI> \subpage cfetimeugpoweron <BR>
-       <LI> \subpage cfetimeugprocessor <BR>
-    </UL>
     <LI> \subpage cfetimeugnormal <BR>
     <UL>
        <LI> \subpage cfetimeugclientops <BR>
