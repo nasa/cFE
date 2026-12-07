@@ -143,7 +143,10 @@ static int32 CFE_TIME_TaskInit_SubscribeTone(CFE_SB_MsgId_t MsgId)
 static int32 CFE_TIME_TaskInit_CreateResources(const char *LogFunction)
 {
     int32 Status;
+
+#if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == false || CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
     int32 OsStatus;
+#endif
 
     Status = CFE_EVS_Register(NULL, 0, 0);
     if (Status != CFE_SUCCESS)
@@ -177,6 +180,7 @@ static int32 CFE_TIME_TaskInit_CreateResources(const char *LogFunction)
     }
 #endif
 
+#if (CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
     OsStatus = OS_BinSemCreate(&CFE_TIME_Global.LocalSemaphore,
                                CFE_TIME_SEM_ONEHZ_NAME,
                                CFE_TIME_SEM_VALUE,
@@ -199,6 +203,7 @@ static int32 CFE_TIME_TaskInit_CreateResources(const char *LogFunction)
         CFE_ES_WriteToSysLog("%s: Error creating local 1Hz child task:RC=0x%08X\n", LogFunction, (unsigned int)Status);
         return Status;
     }
+#endif
 
     return CFE_SUCCESS;
 }
@@ -316,6 +321,7 @@ static int32 CFE_TIME_TaskInit_SendInitEvent(const char *LogFunction)
     return CFE_SUCCESS;
 }
 
+#if (CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
 /*----------------------------------------------------------------
  *
  * Local helper function
@@ -355,6 +361,7 @@ static void CFE_TIME_TaskInit_Setup1HzTimer(const char *LogFunction)
         CFE_ES_WriteToSysLog("%s: 1Hz OS_TimerSet failed:RC=%ld\n", LogFunction, (long)OsStatus);
     }
 }
+#endif
 
 /*----------------------------------------------------------------
  *
@@ -391,7 +398,9 @@ int32 CFE_TIME_TaskInit(void)
     OS_SelectTone(CFE_TIME_Global.ClockSignal);
 #endif
 
+#if (CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
     CFE_TIME_TaskInit_Setup1HzTimer(__func__);
+#endif
 
     return CFE_SUCCESS;
 }
