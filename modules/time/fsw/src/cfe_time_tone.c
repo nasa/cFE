@@ -642,7 +642,7 @@ void CFE_TIME_ToneData(const CFE_TIME_ToneDataCmd_Payload_t *ToneDataCmd)
  * See description in header file for argument/return detail
  *
  *-----------------------------------------------------------------*/
-void CFE_TIME_ToneSignal(void)
+void CFE_TIME_ToneSignal(CFE_TIME_SysTime_t ToneSignalLatch)
 {
 /*
 ** If the data packet is designed to arrive after the tone signal...
@@ -666,7 +666,7 @@ void CFE_TIME_ToneSignal(void)
 **    now start using the new data to compute time.
 */
 #if (CFE_MISSION_TIME_AT_TONE_WILL_BE == true)
-    CFE_TIME_ToneVerify(CFE_TIME_Global.ToneDataLatch, CFE_TIME_Global.ToneSignalLatch);
+    CFE_TIME_ToneVerify(CFE_TIME_Global.ToneDataLatch, ToneSignalLatch);
 #endif
 
     /*
@@ -949,30 +949,11 @@ void CFE_TIME_ToneUpdate(void)
  * See description in header file for argument/return detail
  *
  *-----------------------------------------------------------------*/
-void CFE_TIME_Local1HzTimerCallback(osal_id_t TimerId, void *Arg)
+CFE_Status_t CFE_TIME_Process1HzTone(CFE_TIME_SysTime_t ToneSignalLatch)
 {
-    CFE_TIME_Local1HzISR();
-}
-
-/*----------------------------------------------------------------
- *
- * Application-scope internal function
- * See description in header file for argument/return detail
- *
- *-----------------------------------------------------------------*/
-void CFE_TIME_Tone1HzISR(void)
-{
-    CFE_TIME_SysTime_t ToneSignalLatch;
+    CFE_Status_t       Status = CFE_SUCCESS;
     CFE_TIME_SysTime_t Elapsed;
     CFE_TIME_Compare_t Result;
-
-    /* Start Performance Monitoring */
-    CFE_ES_PerfLogEntry(CFE_MISSION_TIME_TONE1HZISR_PERF_ID);
-
-    /*
-    ** Latch the local clock when the tone signal occurred...
-    */
-    ToneSignalLatch = CFE_TIME_LatchClock();
 
     /*
     ** Compute elapsed time since the previous tone signal...
@@ -996,6 +977,11 @@ void CFE_TIME_Tone1HzISR(void)
     }
 
     /*
+    ** Save local time latch of most recent tone signal...
+    */
+    CFE_TIME_Global.ToneSignalLatch = ToneSignalLatch;
+
+    /*
     ** Verify that tone occurred ~1 second after previous tone...
     */
     if (((Elapsed.Seconds == 1) && (Elapsed.Subseconds < CFE_TIME_Global.ToneOverLimit))
@@ -1004,6 +990,7 @@ void CFE_TIME_Tone1HzISR(void)
         /*
         ** Maintain count of valid tone signal interrupts...
         **   (set to zero by reset command)
+        **
         */
         CFE_TIME_Global.ToneIntCounter++;
 
@@ -1026,11 +1013,6 @@ void CFE_TIME_Tone1HzISR(void)
 #if (CFE_PLATFORM_TIME_CFG_VIRTUAL != true)
         OS_GetLocalMET(&CFE_TIME_Global.VirtualMET);
 #endif
-
-        /*
-        ** Enable tone task (we can't send a SB message from here)...
-        */
-        OS_BinSemGive(CFE_TIME_Global.ToneSemaphore);
     }
     else
     {
@@ -1044,12 +1026,54 @@ void CFE_TIME_Tone1HzISR(void)
         ** can mark this tone as 'not good'
         */
         CFE_TIME_Global.IsToneGood = false;
+
+        Status = CFE_STATUS_RANGE_ERROR;
     }
 
+    return Status;
+}
+#if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == true)
+/*----------------------------------------------------------------
+ *
+ * Application-scope internal function
+ * See description in header file for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+void CFE_TIME_ServerToneSignal(CFE_TIME_SysTime_t ToneSignalLatch)
+{
+    CFE_TIME_Process1HzTone(ToneSignalLatch);
+
+    /* Notify registered time synchronization applications */
+    CFE_TIME_NotifyTimeSynchApps();
+}
+#endif
+
+#if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == false)
+/*----------------------------------------------------------------
+ *
+ * Application-scope internal function
+ * See description in header file for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+void CFE_TIME_Tone1HzISR(void)
+{
+    CFE_TIME_SysTime_t ToneSignalLatch;
+
+    /* Start Performance Monitoring */
+    CFE_ES_PerfLogEntry(CFE_MISSION_TIME_TONE1HZISR_PERF_ID);
+
     /*
-    ** Save local time latch of most recent tone signal...
+    ** Latch the local clock when the tone signal occurred...
     */
-    CFE_TIME_Global.ToneSignalLatch = ToneSignalLatch;
+    ToneSignalLatch = CFE_TIME_LatchClock();
+
+    if (CFE_TIME_Process1HzTone(ToneSignalLatch) == CFE_SUCCESS)
+    {
+        /*
+        ** Enable tone task (we can't send a SB message from here)...
+        */
+        OS_BinSemGive(CFE_TIME_Global.ToneSemaphore);
+    }
 
     /* Notify registered time synchronization applications */
     CFE_TIME_NotifyTimeSynchApps();
@@ -1088,8 +1112,10 @@ void CFE_TIME_Tone1HzTask(void)
         /*
         ** Send tone signal command packet...
         */
+        CFE_TIME_Global.ToneSignalCmd.Payload.ServerToneSignalLatch = CFE_TIME_Global.ToneSignalLatch;
         CFE_SB_TransmitMsg(CFE_MSG_PTR(CFE_TIME_Global.ToneSignalCmd.CommandHeader), true);
 
+#if (CFE_PLATFORM_TIME_CFG_SERVER == true)
 #if (CFE_MISSION_TIME_CFG_FAKE_TONE == true)
         /*
         ** If we are simulating the tone signal, also generate the message
@@ -1097,6 +1123,7 @@ void CFE_TIME_Tone1HzTask(void)
         ** (this is done by scheduler in non-fake mode)
         */
         CFE_SB_TransmitMsg(CFE_MSG_PTR(CFE_TIME_Global.ToneSendCmd.CommandHeader), true);
+#endif
 #endif
 
         /*
@@ -1113,6 +1140,7 @@ void CFE_TIME_Tone1HzTask(void)
     **    had an error in the creation of the semaphore.
     */
 }
+#endif
 
 /*----------------------------------------------------------------
  *
@@ -1127,6 +1155,15 @@ void CFE_TIME_Local1HzStateMachine(void)
 
     /* Start Performance Monitoring */
     CFE_ES_PerfLogEntry(CFE_MISSION_TIME_LOCAL1HZISR_PERF_ID);
+
+    /*
+    ** Send "info" event if we just started flywheel mode...
+    */
+    if (CFE_TIME_Global.AutoStartFly)
+    {
+        CFE_TIME_Global.AutoStartFly = false;
+        CFE_EVS_SendEvent(CFE_TIME_FLY_ON_EID, CFE_EVS_EventType_INFORMATION, "Start FLYWHEEL");
+    }
 
     /* Zero out the Reference variable because we pass it into
      * a function before using it
@@ -1239,10 +1276,24 @@ void CFE_TIME_Local1HzISR(void)
 {
     CFE_TIME_Global.LocalIntCounter++;
 
+#if (CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
     /*
     ** Enable 1Hz task (we can't send a SB message from here)...
     */
     OS_BinSemGive(CFE_TIME_Global.LocalSemaphore);
+#endif
+}
+
+#if (CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ == false)
+/*----------------------------------------------------------------
+ *
+ * Application-scope internal function
+ * See description in header file for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+void CFE_TIME_Local1HzTimerCallback(osal_id_t TimerId, void *Arg)
+{
+    CFE_TIME_Local1HzISR();
 }
 
 /*----------------------------------------------------------------
@@ -1273,16 +1324,6 @@ void CFE_TIME_Local1HzTask(void)
         CFE_ES_PerfLogEntry(CFE_MISSION_TIME_LOCAL1HZTASK_PERF_ID);
 
         /*
-        ** Send "info" event if we just started flywheel mode...
-        */
-        if (CFE_TIME_Global.AutoStartFly)
-        {
-            CFE_TIME_Global.AutoStartFly = false;
-
-            CFE_EVS_SendEvent(CFE_TIME_FLY_ON_EID, CFE_EVS_EventType_INFORMATION, "Start FLYWHEEL");
-        }
-
-        /*
         ** Send 1Hz timing packet...
         ** This used to be optional in previous CFE versions, but it is now required
         ** as TIME subscribes to this itself to do state machine tasks.
@@ -1300,7 +1341,7 @@ void CFE_TIME_Local1HzTask(void)
     **    error in the creation of the semaphore.
     */
 }
-
+#endif
 /*----------------------------------------------------------------
  *
  * Application-scope internal function
