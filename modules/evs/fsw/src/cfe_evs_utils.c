@@ -563,25 +563,25 @@ void EVS_SendViaPorts(CFE_EVS_LongEventTlm_t *EVS_PktPtr)
              (unsigned int)EVS_PktPtr->Payload.PacketID.EventID,
              EVS_PktPtr->Payload.Message);
 
-    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_PORT1_BIT)
+    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_EventOutput_PORT1)
     {
         /* Send string event out port #1 */
         EVS_OutputPort(1, PortMessage);
     }
 
-    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_PORT2_BIT)
+    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_EventOutput_PORT2)
     {
         /* Send string event out port #2 */
         EVS_OutputPort(2, PortMessage);
     }
 
-    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_PORT3_BIT)
+    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_EventOutput_PORT3)
     {
         /* Send string event out port #3 */
         EVS_OutputPort(3, PortMessage);
     }
 
-    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_PORT4_BIT)
+    if (CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort & CFE_EVS_EventOutput_PORT4)
     {
         /* Send string event out port #4 */
         EVS_OutputPort(4, PortMessage);

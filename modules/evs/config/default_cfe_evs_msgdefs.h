@@ -30,12 +30,6 @@
 #include "cfe_evs_extern_typedefs.h"
 #include "cfe_evs_fcncodes.h"
 
-/* Output Port bit masks */
-#define CFE_EVS_PORT1_BIT (1 << (CFE_EVS_EventOutput_PORT1 - 1)) // 0x0001
-#define CFE_EVS_PORT2_BIT (1 << (CFE_EVS_EventOutput_PORT2 - 1)) // 0x0002
-#define CFE_EVS_PORT3_BIT (1 << (CFE_EVS_EventOutput_PORT3 - 1)) // 0x0004
-#define CFE_EVS_PORT4_BIT (1 << (CFE_EVS_EventOutput_PORT4 - 1)) // 0x0008
-
 /***********************************/
 /*  Command Message Data Payloads  */
 /***********************************/

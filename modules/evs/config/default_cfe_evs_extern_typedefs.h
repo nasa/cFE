@@ -142,12 +142,12 @@ enum CFE_EVS_EventOutput
     /**
      * @brief Output Port 3
      */
-    CFE_EVS_EventOutput_PORT3 = 3,
+    CFE_EVS_EventOutput_PORT3 = 4,
 
     /**
      * @brief Output Port 4
      */
-    CFE_EVS_EventOutput_PORT4 = 4
+    CFE_EVS_EventOutput_PORT4 = 8
 };
 
 /**
