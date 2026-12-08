@@ -137,9 +137,8 @@ typedef struct CFE_EVS_AppNameEventIDCmd_Payload
 **/
 typedef struct CFE_EVS_AppNameBitMaskCmd_Payload
 {
-    char  AppName[CFE_MISSION_MAX_API_LEN]; /**< \brief Application name to use in the command*/
-    uint8 BitMask;                          /**< \brief BitMask to use in the command*/
-    uint8 Spare;                            /**< \brief Pad to even byte*/
+    char                     AppName[CFE_MISSION_MAX_API_LEN]; /**< \brief Application name to use in the command*/
+    CFE_EVS_EventType_Enum_t EventType;                        /**< \brief Event type to use in the command */
 } CFE_EVS_AppNameBitMaskCmd_Payload_t;
 
 /**
