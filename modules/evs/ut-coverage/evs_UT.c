@@ -785,7 +785,7 @@ void Test_Ports(void)
 
     /* Test disabling a port 1 and 2, but not 3 and 4 (branch path coverage) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT;
+    bitmaskcmd.Payload.EventOutput = CFE_EVS_EventOutput_PORT1 | CFE_EVS_EventOutput_PORT2;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
