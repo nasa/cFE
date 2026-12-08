@@ -367,6 +367,22 @@ void CFE_TIME_GetHkData(const CFE_TIME_Reference_t *Reference);
  */
 void CFE_TIME_GetReference(CFE_TIME_Reference_t *Reference);
 
+#if (CFE_PLATFORM_TIME_CFG_VIRTUAL == true)
+/*---------------------------------------------------------------------------------------*/
+/**
+ * @brief get the virtual MET for a tone signal
+ *
+ * Computes the MET at the moment the local clock was latched for a tone
+ * signal, from the current time reference, and rounds it to the nearest
+ * whole second.
+ *
+ * @param[in] ToneSignalLatch  local clock latched at the tone
+ *
+ * @returns MET seconds at the tone, to the nearest second
+ */
+uint32 CFE_TIME_GetVirtualMETAtTone(CFE_TIME_SysTime_t ToneSignalLatch);
+#endif
+
 /*---------------------------------------------------------------------------------------*/
 /**
  * @brief calculate TAI from reference data
