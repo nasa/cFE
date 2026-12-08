@@ -248,7 +248,7 @@ void Test_Init(void)
 
     /* Enable DEBUG message output */
     UT_InitData_EVS();
-    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
+    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT;
     UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                  sizeof(appbitcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
@@ -570,7 +570,7 @@ void Test_Format(void)
     strncpy(appbitcmd.Payload.AppName, "ut_cfe_evs", sizeof(appbitcmd.Payload.AppName) - 1);
     appbitcmd.Payload.AppName[sizeof(appbitcmd.Payload.AppName) - 1] = '\0';
     modecmd.Payload.MsgFormat                                        = CFE_EVS_MsgFormat_LONG;
-    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
+    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT;
     UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                  sizeof(appbitcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
@@ -970,8 +970,7 @@ void Test_WriteApp(void)
     memset(&CmdBuf, 0, sizeof(CmdBuf));
     strncpy(CmdBuf.appbitcmd.Payload.AppName, "ut_cfe_evs", sizeof(CmdBuf.appbitcmd.Payload.AppName) - 1);
     CmdBuf.appbitcmd.Payload.AppName[sizeof(CmdBuf.appbitcmd.Payload.AppName) - 1] = '\0';
-    CmdBuf.appbitcmd.Payload.BitMask =
-        CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
+    CmdBuf.appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT;
     UT_EVS_DoDispatchCheckEvents(&CmdBuf.appbitcmd,
                                  sizeof(CmdBuf.appbitcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
@@ -1592,6 +1591,7 @@ void Test_EventCmd(void)
 void Test_FilterCmd(void)
 {
     int                             i;
+    uint8                           EventType;
     CFE_EVS_EnableAppEventsCmd_t    appnamecmd;
     CFE_EVS_AddEventFilterCmd_t     appmaskcmd;
     CFE_EVS_ResetFilterCmd_t        appcmdcmd;
@@ -1619,11 +1619,15 @@ void Test_FilterCmd(void)
     appbitcmd.Payload.AppName[sizeof(appbitcmd.Payload.AppName) - 1] = '\0';
 
     /* Enable all application event message output */
-    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
-    UT_EVS_DoDispatchCheckEvents(&appbitcmd,
-                                 sizeof(appbitcmd),
-                                 UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
-                                 &UT_EVS_EventBuf);
+    for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
+    {
+        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        UT_EVS_DoDispatchCheckEvents(&appbitcmd,
+                                    sizeof(appbitcmd),
+                                    UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
+                                    &UT_EVS_EventBuf);
+    }
+
     UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_ENAAPPEVTTYPE_EID);
 
     /* Ensure there is no filter for the next tests */
@@ -1731,11 +1735,17 @@ void Test_FilterCmd(void)
 
     /* Enable all application event message output */
     UT_InitData_EVS();
-    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
-    UT_EVS_DoDispatchCheckEvents(&appbitcmd,
-                                 sizeof(appbitcmd),
-                                 UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
-                                 &UT_EVS_EventBuf);
+    
+    /* Enable all application event message output */
+    for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
+    {
+        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        UT_EVS_DoDispatchCheckEvents(&appbitcmd,
+                                    sizeof(appbitcmd),
+                                    UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
+                                    &UT_EVS_EventBuf);
+    }
+
     UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_ENAAPPEVTTYPE_EID);
 
     /* Set-up to test filtering the same event twice */
