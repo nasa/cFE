@@ -1372,6 +1372,7 @@ void Test_BadAppCmd(void)
 void Test_EventCmd(void)
 {
     uint16                          EventCount[4];
+    uint8                           EventType;
     CFE_EVS_EnablePortsCmd_t        bitmaskcmd;
     CFE_EVS_EnableAppEventTypeCmd_t appbitcmd;
     CFE_EVS_EnableAppEventsCmd_t    appnamecmd;
@@ -1392,11 +1393,14 @@ void Test_EventCmd(void)
     appnamecmd.Payload.AppName[sizeof(appnamecmd.Payload.AppName) - 1] = '\0';
 
     /* Test disabling of all events */
-    appbitcmd.Payload.BitMask = CFE_EVS_DEBUG_BIT | CFE_EVS_INFORMATION_BIT | CFE_EVS_ERROR_BIT | CFE_EVS_CRITICAL_BIT;
-    UT_EVS_DoDispatchCheckEvents(&appbitcmd,
-                                 sizeof(appbitcmd),
-                                 UT_TPID_CFE_EVS_CMD_DISABLE_APP_EVENT_TYPE_CC,
-                                 &UT_EVS_EventBuf);
+    for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
+    {
+        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        UT_EVS_DoDispatchCheckEvents(&appbitcmd,
+                                    sizeof(appbitcmd),
+                                    UT_TPID_CFE_EVS_CMD_DISABLE_APP_EVENT_TYPE_CC,
+                                    &UT_EVS_EventBuf);
+    }
 
     LocalSnapshotData.Count = 0;
     UT_SetHookFunction(UT_KEY(CFE_SB_TransmitMsg), UT_SoftwareBusSnapshotHook, &LocalSnapshotData);
