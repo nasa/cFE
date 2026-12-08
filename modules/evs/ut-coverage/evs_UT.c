@@ -1421,10 +1421,16 @@ void Test_EventCmd(void)
     /* Test enabling of all events */
     UT_InitData_EVS();
     LocalSnapshotData.Count = 0;
-    UT_EVS_DoDispatchCheckEvents(&appbitcmd,
+
+    for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
+    {
+        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                  sizeof(appbitcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
                                  &UT_EVS_EventBuf);
+    }
+    
     UT_SetHookFunction(UT_KEY(CFE_SB_TransmitMsg), UT_SoftwareBusSnapshotHook, &LocalSnapshotData);
     CFE_EVS_SendEvent(0, CFE_EVS_EventType_DEBUG, "Debug message enabled");
     EventCount[0] = LocalSnapshotData.Count;
