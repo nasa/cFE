@@ -684,10 +684,10 @@ int32 CFE_EVS_SetEventFormatModeCmd(const CFE_EVS_SetEventFormatModeCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
 {
-    const CFE_EVS_AppNameBitMaskCmd_Payload_t *CmdPtr = &data->Payload;
-    EVS_AppData_t                             *AppDataPtr;
-    int32                                      Status;
-    char                                       LocalName[OS_MAX_API_NAME];
+    const CFE_EVS_AppNameEventCmd_Payload_t *CmdPtr = &data->Payload;
+    EVS_AppData_t                           *AppDataPtr;
+    int32                                    Status;
+    char                                     LocalName[OS_MAX_API_NAME];
 
     /* Copy appname from command, ensures NULL termination */
     CFE_SB_MessageStringGet(LocalName, (char *)CmdPtr->AppName, NULL, sizeof(LocalName), sizeof(CmdPtr->AppName));
@@ -698,13 +698,13 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
     if (Status == CFE_SUCCESS)
     {
         /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-        if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_ENABLE_APP_EVENT_TYPE_CC))
+        if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_ENABLE_APP_EVENT_TYPE_CC))
         {
             Status = CFE_EVS_INVALID_PARAMETER;
         }
         else
         {
-            EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, true);
+            EVS_SetTypes(AppDataPtr, CmdPtr->EventType, true);
         }
     }
     else if (Status == CFE_EVS_APP_NOT_REGISTERED)
@@ -738,7 +738,7 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
                       CFE_EVS_EventType_DEBUG,
                       "Enable App Event Type Command Received with AppName = %s, EventType Bit Mask = 0x%02x",
                       LocalName,
-                      CmdPtr->BitMask);
+                      CmdPtr->EventType);
     }
 
     return Status;
@@ -752,10 +752,10 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *data)
 {
-    EVS_AppData_t                             *AppDataPtr;
-    const CFE_EVS_AppNameBitMaskCmd_Payload_t *CmdPtr = &data->Payload;
-    int32                                      Status;
-    char                                       LocalName[OS_MAX_API_NAME];
+    EVS_AppData_t                           *AppDataPtr;
+    const CFE_EVS_AppNameEventCmd_Payload_t *CmdPtr = &data->Payload;
+    int32                                    Status;
+    char                                     LocalName[OS_MAX_API_NAME];
 
     /* Copy appname from command, ensures NULL termination */
     CFE_SB_MessageStringGet(LocalName, (char *)CmdPtr->AppName, NULL, sizeof(LocalName), sizeof(CmdPtr->AppName));
@@ -766,13 +766,13 @@ int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *dat
     if (Status == CFE_SUCCESS)
     {
         /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-        if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_DISABLE_APP_EVENT_TYPE_CC))
+        if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_DISABLE_APP_EVENT_TYPE_CC))
         {
             Status = CFE_EVS_INVALID_PARAMETER;
         }
         else
         {
-            EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, false);
+            EVS_SetTypes(AppDataPtr, CmdPtr->EventType, false);
         }
     }
     else if (Status == CFE_EVS_APP_NOT_REGISTERED)
@@ -806,7 +806,7 @@ int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *dat
                       CFE_EVS_EventType_DEBUG,
                       "Disable App Event Type Command Received with AppName = %s, EventType Bit Mask = 0x%02x",
                       LocalName,
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventType);
     }
 
     return Status;

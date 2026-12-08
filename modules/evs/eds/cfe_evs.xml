@@ -153,13 +153,13 @@
         </EntryList>
       </ContainerDataType>
 
-      <ContainerDataType name="AppNameBitMaskCmd_Payload" shortDescription="Enable/Disable an Event Type for an Application">
+      <ContainerDataType name="AppNameEventCmd_Payload" shortDescription="Enable/Disable an Event Type for an Application">
         <LongDescription>
           For command details, see #CFE_EVS_ENABLE_APP_EVENT_TYPE_CC and/or #CFE_EVS_DISABLE_APP_EVENT_TYPE_CC
         </LongDescription>
         <EntryList>
           <Entry name="AppName" type="BASE_TYPES/ApiName" shortDescription="Application name to use in the command" />
-          <Entry name="BitMask" type="BASE_TYPES/uint8" shortDescription="BitMask to use in the command" />
+          <Entry name="EventType" type="EventType" shortDescription="Event type to use in the command" />
           <PaddingEntry sizeInBits="8" shortDescription="Spare bytes for alignment"/>
         </EntryList>
       </ContainerDataType>
@@ -630,7 +630,7 @@
           <ValueConstraint entry="Sec.FunctionCode" value="5" />
         </ConstraintSet>
         <EntryList>
-          <Entry type="AppNameBitMaskCmd_Payload" name="Payload" />
+          <Entry type="AppNameEventCmd_Payload" name="Payload" />
         </EntryList>
       </ContainerDataType>
 
@@ -687,7 +687,7 @@
           <ValueConstraint entry="Sec.FunctionCode" value="6" />
         </ConstraintSet>
         <EntryList>
-          <Entry type="AppNameBitMaskCmd_Payload" name="Payload" />
+          <Entry type="AppNameEventCmd_Payload" name="Payload" />
         </EntryList>
       </ContainerDataType>
 
