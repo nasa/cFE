@@ -66,8 +66,7 @@
 ** Main Task Pipe definitions...
 */
 
-#define CFE_TIME_TASK_PIPE_NAME  "TIME_CMD_PIPE"
-#define CFE_TIME_TASK_PIPE_DEPTH 12
+#define CFE_TIME_TASK_PIPE_NAME "TIME_CMD_PIPE"
 
 /*
 ** Reset Area state at startup...

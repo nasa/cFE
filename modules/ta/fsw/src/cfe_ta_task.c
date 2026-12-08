@@ -186,7 +186,7 @@ int32 CFE_TA_TaskInit(void)
     }
 
     /* Create software bus command pipe */
-    Status = CFE_SB_CreatePipe(&CFE_TA_Global.TA_CommandPipe, CFE_TA_PIPE_DEPTH, CFE_TA_PIPE_NAME);
+    Status = CFE_SB_CreatePipe(&CFE_TA_Global.TA_CommandPipe, CFE_PLATFORM_TA_CMD_PIPE_DEPTH, CFE_TA_PIPE_NAME);
     if (Status != CFE_SUCCESS)
     {
         CFE_ES_WriteToSysLog("%s: Call to CFE_SB_CreatePipe Failed:RC=0x%08X\n", __func__, (unsigned int)Status);

@@ -88,10 +88,22 @@ void UtTest_Setup(void)
 }
 
 /*
+** Hook to capture the depth requested when the command pipe is created
+*/
+static int32
+EVS_UT_CaptureCmdPipeDepth(void *UserObj, int32 StubRetcode, uint32 CallCount, const UT_StubContext_t *Context)
+{
+    *((uint16 *)UserObj) = UT_Hook_GetArgValueByName(Context, "Depth", uint16);
+
+    return StubRetcode;
+}
+
+/*
 ** Initialization test, must be called first
 */
 void Test_Init(void)
 {
+    uint16                          PipeDepth = 0;
     CFE_EVS_EnablePortsCmd_t        bitmaskcmd;
     CFE_EVS_EnableAppEventTypeCmd_t appbitcmd;
 
@@ -241,10 +253,14 @@ void Test_Init(void)
     CFE_EVS_TaskInit();
     CFE_UtAssert_SYSLOG(EVS_SYSLOG_MSGS[10]);
 
-    /* Test successful task initialization */
+    /* Test successful task initialization, verifying the command pipe depth */
     UT_InitData_EVS();
+    UT_SetHookFunction(UT_KEY(CFE_SB_CreatePipe), EVS_UT_CaptureCmdPipeDepth, &PipeDepth);
     CFE_EVS_TaskInit();
     UtAssert_STUB_COUNT(CFE_ES_WriteToSysLog, 0);
+    UtAssert_UINT32_EQ(PipeDepth, CFE_PLATFORM_EVS_CMD_PIPE_DEPTH);
+    UtAssert_NONZERO(PipeDepth);
+    UtAssert_UINT32_LTEQ(PipeDepth, OS_QUEUE_MAX_DEPTH);
 
     /* Enable DEBUG message output */
     UT_InitData_EVS();

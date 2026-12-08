@@ -207,4 +207,18 @@
 #define CFE_PLATFORM_EVS_DEFAULT_MSG_FORMAT_MODE         CFE_PLATFORM_EVS_CFGVAL(DEFAULT_MSG_FORMAT_MODE)
 #define DEFAULT_CFE_PLATFORM_EVS_DEFAULT_MSG_FORMAT_MODE CFE_EVS_MsgFormat_LONG
 
+/**
+**  \cfeevscfg EVS Command Pipe Depth
+**
+**  \par Description:
+**       The depth of the incoming command pipe for the EVS core module.
+**       The default is 32, reduced to OS_QUEUE_MAX_DEPTH if the OSAL is
+**       configured with a smaller queue depth limit.
+**
+**  \par Limits
+**       Must be greater than zero and must not exceed OS_QUEUE_MAX_DEPTH
+*/
+#define CFE_PLATFORM_EVS_CMD_PIPE_DEPTH         CFE_PLATFORM_EVS_CFGVAL(CMD_PIPE_DEPTH)
+#define DEFAULT_CFE_PLATFORM_EVS_CMD_PIPE_DEPTH ((OS_QUEUE_MAX_DEPTH < 32) ? OS_QUEUE_MAX_DEPTH : 32)
+
 #endif

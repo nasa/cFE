@@ -29,6 +29,7 @@
 /********************************** Include Files  ************************************/
 #include "common_types.h"
 #include "cfe_platform_cfg.h"
+#include "cfe_ta_platform_cfg.h"
 #include "cfe_mission_cfg.h"
 #include "osconfig.h"
 #include "cfe_ta_eventids.h"
@@ -52,9 +53,6 @@ int32 CFE_TA_CleanUpApp(uint32 AppId);
 
 /** \brief TA Command Pipe Name */
 #define CFE_TA_PIPE_NAME "TA_CMD_PIPE"
-
-/** \brief TA Command Pipe Depth */
-#define CFE_TA_PIPE_DEPTH 32
 
 /** \brief TA Maximum Event Send Count */
 #define CFE_TA_MAX_EVENT_SEND_COUNT 65535
