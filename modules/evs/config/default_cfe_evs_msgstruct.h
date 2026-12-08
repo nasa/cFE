@@ -172,14 +172,14 @@ typedef struct CFE_EVS_DeleteEventFilterCmd
  */
 typedef struct CFE_EVS_EnableAppEventTypeCmd
 {
-    CFE_MSG_CommandHeader_t             CommandHeader; /**< \brief Command header */
-    CFE_EVS_AppNameBitMaskCmd_Payload_t Payload;       /**< \brief Command payload */
+    CFE_MSG_CommandHeader_t           CommandHeader; /**< \brief Command header */
+    CFE_EVS_AppNameEventCmd_Payload_t Payload;       /**< \brief Command payload */
 } CFE_EVS_EnableAppEventTypeCmd_t;
 
 typedef struct CFE_EVS_DisableAppEventTypeCmd
 {
-    CFE_MSG_CommandHeader_t             CommandHeader; /**< \brief Command header */
-    CFE_EVS_AppNameBitMaskCmd_Payload_t Payload;       /**< \brief Command payload */
+    CFE_MSG_CommandHeader_t           CommandHeader; /**< \brief Command header */
+    CFE_EVS_AppNameEventCmd_Payload_t Payload;       /**< \brief Command payload */
 } CFE_EVS_DisableAppEventTypeCmd_t;
 
 /*

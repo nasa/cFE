@@ -135,11 +135,11 @@ typedef struct CFE_EVS_AppNameEventIDCmd_Payload
 ** For command details, see #CFE_EVS_ENABLE_APP_EVENT_TYPE_CC and/or #CFE_EVS_DISABLE_APP_EVENT_TYPE_CC
 **
 **/
-typedef struct CFE_EVS_AppNameBitMaskCmd_Payload
+typedef struct CFE_EVS_AppNameEventCmd_Payload
 {
     char                     AppName[CFE_MISSION_MAX_API_LEN]; /**< \brief Application name to use in the command*/
     CFE_EVS_EventType_Enum_t EventType;                        /**< \brief Event type to use in the command */
-} CFE_EVS_AppNameBitMaskCmd_Payload_t;
+} CFE_EVS_AppNameEventCmd_Payload_t;
 
 /**
 ** \brief Generic App Name, Event ID, Mask Command Payload
