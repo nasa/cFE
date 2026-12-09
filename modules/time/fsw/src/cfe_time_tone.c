@@ -764,17 +764,8 @@ void CFE_TIME_ToneVerify(CFE_TIME_SysTime_t Time1, CFE_TIME_SysTime_t Time2)
  *-----------------------------------------------------------------*/
 void CFE_TIME_ToneUpdate(void)
 {
-    CFE_TIME_Reference_t                Reference;
     bool                                NewFlywheelStatus = false;
     volatile CFE_TIME_ReferenceState_t *NextState;
-
-    /*
-    ** Get current reference state before starting any update
-    **
-    ** If we have been flywheeling, VirtualMET may be incorrect
-    **  (e.g. missing tone signals -- VirtualMET is tone count)
-    */
-    CFE_TIME_GetReference(&Reference);
 
     /*
     ** Ensure that reader(s) know of the pending update
@@ -808,16 +799,10 @@ void CFE_TIME_ToneUpdate(void)
     if (CFE_TIME_Global.ClockSource == CFE_TIME_SourceSelect_INTERNAL)
     {
         /*
-        ** If we have been flywheeling, VirtualMET may be incorrect
-        **  (flywheel state is changed later in this function)
-        */
-        if (NextState->ClockFlyState == CFE_TIME_FlywheelState_IS_FLY)
-        {
-            CFE_TIME_Global.VirtualMET = Reference.CurrentMET.Seconds;
-        }
-
-        /*
         ** Update "time at tone" to match virtual MET counter...
+        **
+        ** The virtual MET was set to the MET at this tone when the tone
+        **    was processed, so it is also correct after flywheel.
         **
         ** Note: It is OK to not bother with reading the h/w MET
         **       since we sync'ed them at the moment of the tone.
@@ -981,6 +966,21 @@ CFE_Status_t CFE_TIME_Process1HzTone(CFE_TIME_SysTime_t ToneSignalLatch)
     */
     CFE_TIME_Global.ToneSignalLatch = ToneSignalLatch;
 
+/*
+** Maintain virtual MET as the MET at this tone, to the nearest second...
+**   (not set to zero by reset command)
+**
+** The latch of every tone is saved above, accepted or not, and the next
+**    "time at the tone" data packet may be matched against it.  So the
+**    virtual MET must follow elapsed time at every tone, not only count
+**    the accepted ones: a rejected, late or missing tone would otherwise
+**    leave MET one or two seconds behind.  In steady state the result is
+**    the previous value plus one.
+*/
+#if (CFE_PLATFORM_TIME_CFG_VIRTUAL == true)
+    CFE_TIME_Global.VirtualMET = CFE_TIME_GetVirtualMETAtTone(ToneSignalLatch);
+#endif
+
     /*
     ** Verify that tone occurred ~1 second after previous tone...
     */
@@ -998,14 +998,6 @@ CFE_Status_t CFE_TIME_Process1HzTone(CFE_TIME_SysTime_t ToneSignalLatch)
         ** can mark this tone as 'good'
         */
         CFE_TIME_Global.IsToneGood = true;
-
-/*
-** Maintain virtual MET as count of valid tone signal interrupts...
-**   (not set to zero by reset command)
-*/
-#if (CFE_PLATFORM_TIME_CFG_VIRTUAL == true)
-        CFE_TIME_Global.VirtualMET++;
-#endif
 
 /*
 ** Maintain virtual MET as count read from h/w MET register...

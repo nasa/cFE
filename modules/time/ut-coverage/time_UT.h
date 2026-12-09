@@ -304,6 +304,22 @@ void Test_Tone(void);
 
 /*****************************************************************************/
 /**
+** \brief Test that the virtual MET follows elapsed time at every tone
+**
+** \par Description
+**        This function tests the virtual MET computed for each tone signal,
+**        including tones that are rejected, missing or end flywheel.
+**
+** \par Assumptions, External Events, and Notes:
+**        None
+**
+** \returns
+**        This function does not return a value.
+******************************************************************************/
+void Test_VirtualMET(void);
+
+/*****************************************************************************/
+/**
 ** \brief Test the 1Hz STCF adjustment, local interrupt service request and
 **        task (non-tone), and tone task functions
 **
