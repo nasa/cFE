@@ -132,7 +132,7 @@ int32 CFE_TBL_TaskInit(void)
     /*
     ** Create Software Bus message pipe
     */
-    Status = CFE_SB_CreatePipe(&CFE_TBL_Global.CmdPipe, CFE_TBL_TASK_PIPE_DEPTH, CFE_TBL_TASK_PIPE_NAME);
+    Status = CFE_SB_CreatePipe(&CFE_TBL_Global.CmdPipe, CFE_PLATFORM_TBL_CMD_PIPE_DEPTH, CFE_TBL_TASK_PIPE_NAME);
     if (Status != CFE_SUCCESS)
     {
         CFE_ES_WriteToSysLog("%s: Error creating cmd pipe:RC=0x%08X\n", __func__, (unsigned int)Status);

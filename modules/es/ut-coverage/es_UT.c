@@ -2023,9 +2023,21 @@ void TestGenericPool(void)
                       CFE_ES_BUFFER_NOT_IN_POOL);
 }
 
+/*
+** Hook to capture the depth requested when the command pipe is created
+*/
+static int32
+ES_UT_CaptureCmdPipeDepth(void *UserObj, int32 StubRetcode, uint32 CallCount, const UT_StubContext_t *Context)
+{
+    *((uint16 *)UserObj) = UT_Hook_GetArgValueByName(Context, "Depth", uint16);
+
+    return StubRetcode;
+}
+
 void TestTask(void)
 {
     uint32    ResetType;
+    uint16    PipeDepth = 0;
     osal_id_t UT_ContextTask;
     union
     {
@@ -2101,7 +2113,12 @@ void TestTask(void)
     /* this is needed so CFE_ES_GetAppId works */
     ES_UT_SetupSingleAppId(CFE_ES_AppType_CORE, CFE_ES_AppState_RUNNING, NULL, NULL, NULL);
     CFE_ES_Global.ResetDataPtr->ResetVars.ResetType = 2;
+    /* Verify the command pipe depth is the configured value and within the OSAL limit */
+    UT_SetHookFunction(UT_KEY(CFE_SB_CreatePipe), ES_UT_CaptureCmdPipeDepth, &PipeDepth);
     CFE_UtAssert_SUCCESS(CFE_ES_TaskInit());
+    UtAssert_UINT32_EQ(PipeDepth, CFE_PLATFORM_ES_CMD_PIPE_DEPTH);
+    UtAssert_NONZERO(PipeDepth);
+    UtAssert_UINT32_LTEQ(PipeDepth, OS_QUEUE_MAX_DEPTH);
 
     /* Test successful task main process loop - Processor Reset Path */
     ES_ResetUnitTest();

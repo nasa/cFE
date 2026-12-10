@@ -130,15 +130,27 @@ void Test_Main(void)
 }
 
 /*
+** Hook to capture the depth requested when the command pipe is created
+*/
+static int32
+TIME_UT_CaptureCmdPipeDepth(void *UserObj, int32 StubRetcode, uint32 CallCount, const UT_StubContext_t *Context)
+{
+    *((uint16 *)UserObj) = UT_Hook_GetArgValueByName(Context, "Depth", uint16);
+
+    return StubRetcode;
+}
+
+/*
 ** Test API and time task initialization (must be called prior to
 ** remaining tests)
 */
 void Test_Init(void)
 {
-    int16 ExpRtn;
-    int16 SubErrCnt            = 0;
-    int16 ChildTaskCreateCount = 0;
-    int16 SemCreateCount       = 0;
+    int16  ExpRtn;
+    int16  SubErrCnt            = 0;
+    int16  ChildTaskCreateCount = 0;
+    int16  SemCreateCount       = 0;
+    uint16 PipeDepth            = 0;
 
 #if (CFE_PLATFORM_TIME_CFG_SERVER == true)
     int16 SubLocalErrCnt = 0;
@@ -162,9 +174,13 @@ void Test_Init(void)
     CFE_TIME_EarlyInit();
     UtAssert_STUB_COUNT(CFE_MSG_Init, ExpRtn);
 
-    /* Test successful time task initialization */
+    /* Test successful time task initialization, verifying the command pipe depth */
     UT_InitData();
+    UT_SetHookFunction(UT_KEY(CFE_SB_CreatePipe), TIME_UT_CaptureCmdPipeDepth, &PipeDepth);
     CFE_UtAssert_SUCCESS(CFE_TIME_TaskInit());
+    UtAssert_UINT32_EQ(PipeDepth, CFE_PLATFORM_TIME_CMD_PIPE_DEPTH);
+    UtAssert_NONZERO(PipeDepth);
+    UtAssert_UINT32_LTEQ(PipeDepth, OS_QUEUE_MAX_DEPTH);
 
     /* Depending on the options we may need to test for 0, 1, or 2 child tasks */
 #if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == false)

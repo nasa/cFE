@@ -162,11 +162,29 @@ void Test_TA_EarlyInit_Error(void)
     UtAssert_INT32_EQ(CFE_TA_EarlyInit(), CFE_SUCCESS);
 }
 
+/*
+** Hook to capture the depth requested when the command pipe is created
+*/
+static int32
+TA_UT_CaptureCmdPipeDepth(void *UserObj, int32 StubRetcode, uint32 CallCount, const UT_StubContext_t *Context)
+{
+    *((uint16 *)UserObj) = UT_Hook_GetArgValueByName(Context, "Depth", uint16);
+
+    return StubRetcode;
+}
+
 void Test_TA_TaskInit(void)
 {
+    uint16 PipeDepth = 0;
+
     UT_SetDeferredRetcode(UT_KEY(OS_TaskAffinityCoresConfigured), 1, 4);
+    UT_SetHookFunction(UT_KEY(CFE_SB_CreatePipe), TA_UT_CaptureCmdPipeDepth, &PipeDepth);
     UtAssert_INT32_EQ(CFE_TA_TaskInit(), CFE_SUCCESS);
     UtAssert_INT32_EQ(CFE_TA_Global.CFE_TA_DiagInfo.CoresConfigured, 4);
+    /* Verify the command pipe depth is the configured value and within the OSAL limit */
+    UtAssert_UINT32_EQ(PipeDepth, CFE_PLATFORM_TA_CMD_PIPE_DEPTH);
+    UtAssert_NONZERO(PipeDepth);
+    UtAssert_UINT32_LTEQ(PipeDepth, OS_QUEUE_MAX_DEPTH);
 }
 
 void Test_TA_TaskInit_Errors(void)

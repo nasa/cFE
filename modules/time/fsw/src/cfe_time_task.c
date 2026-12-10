@@ -218,7 +218,7 @@ static int32 CFE_TIME_TaskInit_SubscribeMsgs(const char *LogFunction)
 {
     int32 Status;
 
-    Status = CFE_SB_CreatePipe(&CFE_TIME_Global.CmdPipe, CFE_TIME_TASK_PIPE_DEPTH, CFE_TIME_TASK_PIPE_NAME);
+    Status = CFE_SB_CreatePipe(&CFE_TIME_Global.CmdPipe, CFE_PLATFORM_TIME_CMD_PIPE_DEPTH, CFE_TIME_TASK_PIPE_NAME);
     if (Status != CFE_SUCCESS)
     {
         CFE_ES_WriteToSysLog("%s: Error creating cmd pipe:RC=0x%08X\n", LogFunction, (unsigned int)Status);

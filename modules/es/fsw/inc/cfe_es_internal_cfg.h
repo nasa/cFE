@@ -878,4 +878,18 @@
 #define CFE_PLATFORM_ES_STARTUP_SCRIPT_TIMEOUT_MSEC         CFE_PLATFORM_ES_CFGVAL(STARTUP_SCRIPT_TIMEOUT_MSEC)
 #define DEFAULT_CFE_PLATFORM_ES_STARTUP_SCRIPT_TIMEOUT_MSEC 1000
 
+/**
+**  \cfeescfg ES Command Pipe Depth
+**
+**  \par Description:
+**       The depth of the incoming command pipe for the ES core module.
+**       The default is 12, reduced to OS_QUEUE_MAX_DEPTH if the OSAL is
+**       configured with a smaller queue depth limit.
+**
+**  \par Limits
+**       Must be greater than zero and must not exceed OS_QUEUE_MAX_DEPTH
+*/
+#define CFE_PLATFORM_ES_CMD_PIPE_DEPTH         CFE_PLATFORM_ES_CFGVAL(CMD_PIPE_DEPTH)
+#define DEFAULT_CFE_PLATFORM_ES_CMD_PIPE_DEPTH ((OS_QUEUE_MAX_DEPTH < 12) ? OS_QUEUE_MAX_DEPTH : 12)
+
 #endif

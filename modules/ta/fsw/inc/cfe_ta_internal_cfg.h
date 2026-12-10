@@ -66,4 +66,18 @@
 #define CFE_PLATFORM_TA_START_TASK_STACK_SIZE         CFE_PLATFORM_TA_CFGVAL(START_TASK_STACK_SIZE)
 #define DEFAULT_CFE_PLATFORM_TA_START_TASK_STACK_SIZE 16384
 
+/**
+**  \cfeescfg TA Command Pipe Depth
+**
+**  \par Description:
+**       The depth of the incoming command pipe for the TA core module.
+**       The default is 32, reduced to OS_QUEUE_MAX_DEPTH if the OSAL is
+**       configured with a smaller queue depth limit.
+**
+**  \par Limits
+**       Must be greater than zero and must not exceed OS_QUEUE_MAX_DEPTH
+*/
+#define CFE_PLATFORM_TA_CMD_PIPE_DEPTH         CFE_PLATFORM_TA_CFGVAL(CMD_PIPE_DEPTH)
+#define DEFAULT_CFE_PLATFORM_TA_CMD_PIPE_DEPTH ((OS_QUEUE_MAX_DEPTH < 32) ? OS_QUEUE_MAX_DEPTH : 32)
+
 #endif

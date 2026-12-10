@@ -149,11 +149,23 @@ void UtTest_Setup(void)
 }
 
 /*
+** Hook to capture the depth requested when the command pipe is created
+*/
+static int32
+TBL_UT_CaptureCmdPipeDepth(void *UserObj, int32 StubRetcode, uint32 CallCount, const UT_StubContext_t *Context)
+{
+    *((uint16 *)UserObj) = UT_Hook_GetArgValueByName(Context, "Depth", uint16);
+
+    return StubRetcode;
+}
+
+/*
 ** Tests to cover table task initialization functions
 */
 void Test_CFE_TBL_TaskInit(void)
 {
     uint32 ExitCode;
+    uint16 PipeDepth = 0;
     union
     {
         CFE_TBL_NoopCmd_t          NoopCmd;
@@ -188,9 +200,13 @@ void Test_CFE_TBL_TaskInit(void)
     /* Since stub doesn't actually cause an exit, will get called twice */
     UtAssert_STUB_COUNT(CFE_ES_ExitApp, 2);
 
-    /* Test successful table services core application initialization */
+    /* Test successful table services core application initialization, verifying the command pipe depth */
     UT_InitData_TBL();
+    UT_SetHookFunction(UT_KEY(CFE_SB_CreatePipe), TBL_UT_CaptureCmdPipeDepth, &PipeDepth);
     CFE_UtAssert_SUCCESS(CFE_TBL_TaskInit());
+    UtAssert_UINT32_EQ(PipeDepth, CFE_PLATFORM_TBL_CMD_PIPE_DEPTH);
+    UtAssert_NONZERO(PipeDepth);
+    UtAssert_UINT32_LTEQ(PipeDepth, OS_QUEUE_MAX_DEPTH);
 
     /* Test table services core application initialization response to a pipe
      * creation failure
