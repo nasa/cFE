@@ -298,6 +298,15 @@ CFE_TBL_LoadContentFromFile(CFE_TBL_TxnState_t *Txn, osal_id_t FileDescriptor, s
             }
             else
             {
+                /* The load buffer already holds the active image (see
+                 * CFE_TBL_PrepareNewLoadBuff), and a partial load replaces only
+                 * [Offset, Offset + NumBytes) of it. Do not shrink the content size to the
+                 * end of the loaded segment, or the CRC, a later partial load and a dump
+                 * would all cover only part of the table. */
+                if (LoadTailSize < CFE_TBL_LoadBuffGetContentSize(WorkingBufferPtr))
+                {
+                    LoadTailSize = CFE_TBL_LoadBuffGetContentSize(WorkingBufferPtr);
+                }
                 CFE_TBL_LoadBuffSetContentSize(WorkingBufferPtr, LoadTailSize);
                 Status = CFE_TBL_DecodeInputData(Txn, WorkingBufferPtr, CFE_TBL_GetLoadInProgressBuffer(RegRecPtr));
             }
