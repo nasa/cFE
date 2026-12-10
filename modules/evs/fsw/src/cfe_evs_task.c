@@ -511,23 +511,23 @@ int32 CFE_EVS_SetFilterCmd(const CFE_EVS_SetFilterCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_EnablePortsCmd(const CFE_EVS_EnablePortsCmd_t *data)
 {
-    const CFE_EVS_BitMaskCmd_Payload_t *CmdPtr     = &data->Payload;
-    int32                               ReturnCode = CFE_SUCCESS;
+    const CFE_EVS_EventOutputCmd_Payload_t *CmdPtr     = &data->Payload;
+    int32                                   ReturnCode = CFE_SUCCESS;
 
     /* Need to check for an out of range bitmask, since oue bit masks are only 4 bits */
-    if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_ENABLE_PORTS_CC))
+    if (EVS_IsInvalidBitMask(CmdPtr->EventOutput, CFE_EVS_ENABLE_PORTS_CC))
     {
         ReturnCode = CFE_EVS_INVALID_PARAMETER;
     }
     else
     {
         /* Process command data */
-        CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort |= CmdPtr->BitMask;
+        CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort |= CmdPtr->EventOutput;
 
         EVS_SendEvent(CFE_EVS_ENAPORT_EID,
                       CFE_EVS_EventType_DEBUG,
                       "Enable Ports Command Received with Port Bit Mask = 0x%02x",
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventOutput);
     }
 
     return ReturnCode;
@@ -541,23 +541,23 @@ int32 CFE_EVS_EnablePortsCmd(const CFE_EVS_EnablePortsCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_DisablePortsCmd(const CFE_EVS_DisablePortsCmd_t *data)
 {
-    const CFE_EVS_BitMaskCmd_Payload_t *CmdPtr     = &data->Payload;
-    int32                               ReturnCode = CFE_SUCCESS;
+    const CFE_EVS_EventOutputCmd_Payload_t *CmdPtr     = &data->Payload;
+    int32                                   ReturnCode = CFE_SUCCESS;
 
     /* Need to check for an out of range bitmask, since oue bit masks are only 4 bits */
-    if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_DISABLE_PORTS_CC))
+    if (EVS_IsInvalidBitMask(CmdPtr->EventOutput, CFE_EVS_DISABLE_PORTS_CC))
     {
         ReturnCode = CFE_EVS_INVALID_PARAMETER;
     }
     else
     {
         /* Process command data */
-        CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort &= ~CmdPtr->BitMask;
+        CFE_EVS_Global.EVS_TlmPkt.Payload.OutputPort &= ~CmdPtr->EventOutput;
 
         EVS_SendEvent(CFE_EVS_DISPORT_EID,
                       CFE_EVS_EventType_DEBUG,
                       "Disable Ports Command Received with Port Bit Mask = 0x%02x",
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventOutput);
     }
 
     return ReturnCode;
@@ -571,13 +571,13 @@ int32 CFE_EVS_DisablePortsCmd(const CFE_EVS_DisablePortsCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_EnableEventTypeCmd(const CFE_EVS_EnableEventTypeCmd_t *data)
 {
-    uint32                              i;
-    const CFE_EVS_BitMaskCmd_Payload_t *CmdPtr     = &data->Payload;
-    int32                               ReturnCode = CFE_SUCCESS;
-    EVS_AppData_t                      *AppDataPtr;
+    uint32                                i;
+    const CFE_EVS_EventTypeCmd_Payload_t *CmdPtr     = &data->Payload;
+    int32                                 ReturnCode = CFE_SUCCESS;
+    EVS_AppData_t                        *AppDataPtr;
 
     /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-    if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_ENABLE_EVENT_TYPE_CC))
+    if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_ENABLE_EVENT_TYPE_CC))
     {
         ReturnCode = CFE_EVS_INVALID_PARAMETER;
     }
@@ -589,7 +589,7 @@ int32 CFE_EVS_EnableEventTypeCmd(const CFE_EVS_EnableEventTypeCmd_t *data)
             /* Make sure application is registered for event services */
             if (EVS_AppDataIsUsed(AppDataPtr))
             {
-                EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, true);
+                EVS_SetTypes(AppDataPtr, CmdPtr->EventType, true);
             }
             ++AppDataPtr;
         }
@@ -597,7 +597,7 @@ int32 CFE_EVS_EnableEventTypeCmd(const CFE_EVS_EnableEventTypeCmd_t *data)
         EVS_SendEvent(CFE_EVS_ENAEVTTYPE_EID,
                       CFE_EVS_EventType_DEBUG,
                       "Enable Event Type Command Received with Event Type Bit Mask = 0x%02x",
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventType);
     }
 
     return ReturnCode;
@@ -611,13 +611,13 @@ int32 CFE_EVS_EnableEventTypeCmd(const CFE_EVS_EnableEventTypeCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_DisableEventTypeCmd(const CFE_EVS_DisableEventTypeCmd_t *data)
 {
-    uint32                              i;
-    const CFE_EVS_BitMaskCmd_Payload_t *CmdPtr     = &data->Payload;
-    int32                               ReturnCode = CFE_SUCCESS;
-    EVS_AppData_t                      *AppDataPtr;
+    uint32                                i;
+    const CFE_EVS_EventTypeCmd_Payload_t *CmdPtr     = &data->Payload;
+    int32                                 ReturnCode = CFE_SUCCESS;
+    EVS_AppData_t                        *AppDataPtr;
 
     /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-    if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_DISABLE_EVENT_TYPE_CC))
+    if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_DISABLE_EVENT_TYPE_CC))
     {
         ReturnCode = CFE_EVS_INVALID_PARAMETER;
     }
@@ -629,7 +629,7 @@ int32 CFE_EVS_DisableEventTypeCmd(const CFE_EVS_DisableEventTypeCmd_t *data)
             /* Make sure application is registered for event services */
             if (EVS_AppDataIsUsed(AppDataPtr))
             {
-                EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, false);
+                EVS_SetTypes(AppDataPtr, CmdPtr->EventType, false);
             }
             ++AppDataPtr;
         }
@@ -637,7 +637,7 @@ int32 CFE_EVS_DisableEventTypeCmd(const CFE_EVS_DisableEventTypeCmd_t *data)
         EVS_SendEvent(CFE_EVS_DISEVTTYPE_EID,
                       CFE_EVS_EventType_DEBUG,
                       "Disable Event Type Command Received with Event Type Bit Mask = 0x%02x",
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventType);
     }
 
     return ReturnCode;
@@ -684,10 +684,10 @@ int32 CFE_EVS_SetEventFormatModeCmd(const CFE_EVS_SetEventFormatModeCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
 {
-    const CFE_EVS_AppNameBitMaskCmd_Payload_t *CmdPtr = &data->Payload;
-    EVS_AppData_t                             *AppDataPtr;
-    int32                                      Status;
-    char                                       LocalName[OS_MAX_API_NAME];
+    const CFE_EVS_AppNameEventCmd_Payload_t *CmdPtr = &data->Payload;
+    EVS_AppData_t                           *AppDataPtr;
+    int32                                    Status;
+    char                                     LocalName[OS_MAX_API_NAME];
 
     /* Copy appname from command, ensures NULL termination */
     CFE_SB_MessageStringGet(LocalName, (char *)CmdPtr->AppName, NULL, sizeof(LocalName), sizeof(CmdPtr->AppName));
@@ -698,13 +698,13 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
     if (Status == CFE_SUCCESS)
     {
         /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-        if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_ENABLE_APP_EVENT_TYPE_CC))
+        if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_ENABLE_APP_EVENT_TYPE_CC))
         {
             Status = CFE_EVS_INVALID_PARAMETER;
         }
         else
         {
-            EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, true);
+            EVS_SetTypes(AppDataPtr, CmdPtr->EventType, true);
         }
     }
     else if (Status == CFE_EVS_APP_NOT_REGISTERED)
@@ -738,7 +738,7 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
                       CFE_EVS_EventType_DEBUG,
                       "Enable App Event Type Command Received with AppName = %s, EventType Bit Mask = 0x%02x",
                       LocalName,
-                      CmdPtr->BitMask);
+                      CmdPtr->EventType);
     }
 
     return Status;
@@ -752,10 +752,10 @@ int32 CFE_EVS_EnableAppEventTypeCmd(const CFE_EVS_EnableAppEventTypeCmd_t *data)
  *-----------------------------------------------------------------*/
 int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *data)
 {
-    EVS_AppData_t                             *AppDataPtr;
-    const CFE_EVS_AppNameBitMaskCmd_Payload_t *CmdPtr = &data->Payload;
-    int32                                      Status;
-    char                                       LocalName[OS_MAX_API_NAME];
+    EVS_AppData_t                           *AppDataPtr;
+    const CFE_EVS_AppNameEventCmd_Payload_t *CmdPtr = &data->Payload;
+    int32                                    Status;
+    char                                     LocalName[OS_MAX_API_NAME];
 
     /* Copy appname from command, ensures NULL termination */
     CFE_SB_MessageStringGet(LocalName, (char *)CmdPtr->AppName, NULL, sizeof(LocalName), sizeof(CmdPtr->AppName));
@@ -766,13 +766,13 @@ int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *dat
     if (Status == CFE_SUCCESS)
     {
         /* Need to check for an out of range bitmask, since our bit masks are only 4 bits */
-        if (EVS_IsInvalidBitMask(CmdPtr->BitMask, CFE_EVS_DISABLE_APP_EVENT_TYPE_CC))
+        if (EVS_IsInvalidBitMask(CmdPtr->EventType, CFE_EVS_DISABLE_APP_EVENT_TYPE_CC))
         {
             Status = CFE_EVS_INVALID_PARAMETER;
         }
         else
         {
-            EVS_SetTypes(AppDataPtr, CmdPtr->BitMask, false);
+            EVS_SetTypes(AppDataPtr, CmdPtr->EventType, false);
         }
     }
     else if (Status == CFE_EVS_APP_NOT_REGISTERED)
@@ -806,7 +806,7 @@ int32 CFE_EVS_DisableAppEventTypeCmd(const CFE_EVS_DisableAppEventTypeCmd_t *dat
                       CFE_EVS_EventType_DEBUG,
                       "Disable App Event Type Command Received with AppName = %s, EventType Bit Mask = 0x%02x",
                       LocalName,
-                      (unsigned int)CmdPtr->BitMask);
+                      (unsigned int)CmdPtr->EventType);
     }
 
     return Status;
@@ -1421,7 +1421,13 @@ int32 CFE_EVS_WriteAppDataFileCmd(const CFE_EVS_WriteAppDataFileCmd_t *data)
  *-----------------------------------------------------------------*/
 size_t CFE_EVS_EventTypeToArrayIndex(CFE_EVS_EventType_Enum_t EventType)
 {
-    return (EventType - 1);
+    uint8 Index;
+    for (Index = 0; EventType != 1; Index++)
+    {
+        EventType >>= 1;
+    }
+
+    return Index;
 }
 
 /*----------------------------------------------------------------
