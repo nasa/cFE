@@ -94,6 +94,7 @@ void Test_Init(void)
 {
     CFE_EVS_EnablePortsCmd_t        bitmaskcmd;
     CFE_EVS_EnableAppEventTypeCmd_t appbitcmd;
+    uint8 PortNum;
 
     CFE_SB_Buffer_t *bufPtr;
     union
@@ -257,12 +258,18 @@ void Test_Init(void)
 
     /* Disable ports */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.BitMask = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
-    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
-                                 sizeof(bitmaskcmd),
-                                 UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
-                                 &UT_EVS_EventBuf);
-    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISPORT_EID);
+
+    for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
+    {
+        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+                                        sizeof(bitmaskcmd),
+                                        UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
+                                        &UT_EVS_EventBuf);
+
+        UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISPORT_EID);
+        UT_EVS_EventBuf.EventID = 0;
+    }
 
     UT_EVS_DisableSquelch();
 }
@@ -676,6 +683,7 @@ void Test_Ports(void)
     CFE_EVS_EnablePortsCmd_t       bitmaskcmd;
     UT_SoftwareBusSnapshot_Entry_t LocalSnapshotData = { .MsgId = CFE_SB_MSGID_WRAP_VALUE(CFE_EVS_LONG_EVENT_MSG_MID) };
     CFE_TIME_SysTime_t             PacketTime;
+    uint8                          PortNum;
 
     memset(&PacketTime, 0, sizeof(PacketTime));
     memset(&bitmaskcmd, 0, sizeof(bitmaskcmd));
@@ -686,12 +694,18 @@ void Test_Ports(void)
 
     /* Test enabling all ports; reports implicitly via port output */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.BitMask = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
-    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
-                                 sizeof(bitmaskcmd),
-                                 UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
-                                 &UT_EVS_EventBuf);
-    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_ENAPORT_EID);
+
+    for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
+    {
+        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+                                    sizeof(bitmaskcmd),
+                                    UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
+                                    &UT_EVS_EventBuf);
+
+        UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_ENAPORT_EID);
+        UT_EVS_EventBuf.EventID = 0;
+    }
 
     /* Test that ports are enabled by sending a message */
     UT_InitData_EVS();
@@ -703,12 +717,18 @@ void Test_Ports(void)
 
     /* Disable all ports to cut down on unneeded output */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.BitMask = CFE_EVS_PORT1_BIT | CFE_EVS_PORT2_BIT | CFE_EVS_PORT3_BIT | CFE_EVS_PORT4_BIT;
-    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+
+    for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
+    {
+        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
                                  &UT_EVS_EventBuf);
-    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISPORT_EID);
+
+        UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISPORT_EID);
+        UT_EVS_EventBuf.EventID = 0;
+    }
 
     /* Test enabling a port using a bitmask that is out of range (high) */
     UT_InitData_EVS();
