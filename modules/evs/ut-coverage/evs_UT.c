@@ -261,7 +261,7 @@ void Test_Init(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = PortNum;
+        bitmaskcmd.Payload.EventOutput = PortNum;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                         sizeof(bitmaskcmd),
                                         UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -697,7 +697,7 @@ void Test_Ports(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = PortNum;
+        bitmaskcmd.Payload.EventOutput = PortNum;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                     sizeof(bitmaskcmd),
                                     UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
@@ -720,7 +720,7 @@ void Test_Ports(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = PortNum;
+        bitmaskcmd.Payload.EventOutput = PortNum;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -1503,7 +1503,7 @@ void Test_EventCmd(void)
     UT_InitData_EVS();
     for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        bitmaskcmd.Payload.BitMask = EventType;
+        bitmaskcmd.Payload.EventType = EventType;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
@@ -1515,7 +1515,7 @@ void Test_EventCmd(void)
     UT_InitData_EVS();
     for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        bitmaskcmd.Payload.BitMask = (1 << (EventType - 1));
+        bitmaskcmd.Payload.EventType = EventType;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                      sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_EVENT_TYPE_CC,
@@ -1533,7 +1533,7 @@ void Test_EventCmd(void)
 
     /* Test disabling an event type using an out of range bit mask (high) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = 0xff;
+    bitmaskcmd.Payload.EventType = 0xff;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
@@ -1542,7 +1542,7 @@ void Test_EventCmd(void)
 
     /* Test enabling an event type using an out of range bit mask (high) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = 0xff;
+    bitmaskcmd.Payload.EventType = 0xff;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_EVENT_TYPE_CC,
@@ -1573,7 +1573,7 @@ void Test_EventCmd(void)
 
     /* Test disabling an event type using an out of range bit mask (low) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = 0x0;
+    bitmaskcmd.Payload.EventType = 0x0;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
@@ -1582,7 +1582,7 @@ void Test_EventCmd(void)
 
     /* Test enabling an event type using an out of range bit mask (low) */
     UT_InitData_EVS();
-    bitmaskcmd.Payload.EventOutput = 0x0;
+    bitmaskcmd.Payload.EventType = 0x0;
     UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_EVENT_TYPE_CC,
