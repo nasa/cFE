@@ -1499,21 +1499,33 @@ void Test_EventCmd(void)
                                  &UT_EVS_EventBuf);
     UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_ENAAPPEVT_EID);
 
-    /* Test disabling event types (leave debug enabled) */
-    UT_InitData_EVS();
-    for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
-    {
-        bitmaskcmd.Payload.EventType = EventType;
-        UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+    /* Disable INFORMATION events */
+    bitmaskcmd.Payload.EventType = CFE_EVS_EventType_INFORMATION;
+    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
                                  &UT_EVS_EventBuf);
-        UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISEVTTYPE_EID);
-    }
+    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISEVTTYPE_EID);
 
-    /* Test enabling all event types (debug already enabled) */
+    /* Disable ERROR events */
+    bitmaskcmd.Payload.EventType = CFE_EVS_EventType_ERROR;
+    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+                                 sizeof(bitmaskcmd),
+                                 UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
+                                 &UT_EVS_EventBuf);
+    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISEVTTYPE_EID);
+
+    /* Disable CRITICAL events */
+    bitmaskcmd.Payload.EventType = CFE_EVS_EventType_CRITICAL;
+    UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
+                                 sizeof(bitmaskcmd),
+                                 UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
+                                 &UT_EVS_EventBuf);
+    UtAssert_UINT32_EQ(UT_EVS_EventBuf.EventID, CFE_EVS_DISEVTTYPE_EID);
+
+    /* Test enabling all event types */
     UT_InitData_EVS();
-    for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
+    for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
         bitmaskcmd.Payload.EventType = EventType;
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
