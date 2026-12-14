@@ -261,7 +261,7 @@ void Test_Init(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        bitmaskcmd.Payload.BitMask = (1 << (PortNum - 1));
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                         sizeof(bitmaskcmd),
                                         UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -697,7 +697,7 @@ void Test_Ports(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        bitmaskcmd.Payload.BitMask = (1 << (PortNum - 1));
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                     sizeof(bitmaskcmd),
                                     UT_TPID_CFE_EVS_CMD_ENABLE_PORTS_CC,
@@ -720,7 +720,7 @@ void Test_Ports(void)
 
     for (PortNum = CFE_EVS_EventOutput_PORT1; PortNum <= CFE_EVS_EventOutput_PORT4; PortNum++)
     {
-        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(PortNum);
+        bitmaskcmd.Payload.BitMask = (1 << (PortNum - 1));
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_PORTS_CC,
@@ -1414,7 +1414,7 @@ void Test_EventCmd(void)
     /* Test disabling of all events */
     for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        appbitcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                     sizeof(appbitcmd),
                                     UT_TPID_CFE_EVS_CMD_DISABLE_APP_EVENT_TYPE_CC,
@@ -1443,7 +1443,7 @@ void Test_EventCmd(void)
 
     for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        appbitcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                  sizeof(appbitcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
@@ -1503,7 +1503,7 @@ void Test_EventCmd(void)
     UT_InitData_EVS();
     for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        bitmaskcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                  sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_DISABLE_EVENT_TYPE_CC,
@@ -1515,7 +1515,7 @@ void Test_EventCmd(void)
     UT_InitData_EVS();
     for (EventType = CFE_EVS_EventType_INFORMATION; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        bitmaskcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        bitmaskcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&bitmaskcmd,
                                      sizeof(bitmaskcmd),
                                  UT_TPID_CFE_EVS_CMD_ENABLE_EVENT_TYPE_CC,
@@ -1648,7 +1648,7 @@ void Test_FilterCmd(void)
     /* Enable all application event message output */
     for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        appbitcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                     sizeof(appbitcmd),
                                     UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
@@ -1766,7 +1766,7 @@ void Test_FilterCmd(void)
     /* Enable all application event message output */
     for (EventType = CFE_EVS_EventType_DEBUG; EventType <= CFE_EVS_EventType_CRITICAL; EventType++)
     {
-        appbitcmd.Payload.BitMask = CFE_EVS_MAKE_BITMASK(EventType);
+        appbitcmd.Payload.BitMask = (1 << (EventType - 1));
         UT_EVS_DoDispatchCheckEvents(&appbitcmd,
                                     sizeof(appbitcmd),
                                     UT_TPID_CFE_EVS_CMD_ENABLE_APP_EVENT_TYPE_CC,
