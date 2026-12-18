@@ -657,6 +657,60 @@ void CFE_TIME_GetReference(CFE_TIME_Reference_t *Reference)
     Reference->CurrentMET = CurrentMET;
 }
 
+#if (CFE_PLATFORM_TIME_CFG_VIRTUAL == true)
+/*----------------------------------------------------------------
+ *
+ * Application-scope internal function
+ * See description in header file for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+uint32 CFE_TIME_GetVirtualMETAtTone(CFE_TIME_SysTime_t ToneSignalLatch)
+{
+    CFE_TIME_Reference_t Reference;
+    CFE_TIME_SysTime_t   SinceTone;
+    CFE_TIME_SysTime_t   ToneMET;
+    uint32               Seconds;
+
+    /*
+    ** Get the reference (MET right now, and the local clock latched
+    **    at that moment, which is after the tone)...
+    */
+    CFE_TIME_GetReference(&Reference);
+
+    /*
+    ** Compute the amount of time since the tone...
+    */
+    if (CFE_TIME_Compare(Reference.CurrentLatch, ToneSignalLatch) == CFE_TIME_A_LT_B)
+    {
+        /*
+        ** Local clock has rolled over since the tone...
+        */
+        SinceTone = CFE_TIME_Subtract(CFE_TIME_Global.MaxLocalClock, ToneSignalLatch);
+        SinceTone = CFE_TIME_Add(SinceTone, Reference.CurrentLatch);
+    }
+    else
+    {
+        /*
+        ** Normal case...
+        */
+        SinceTone = CFE_TIME_Subtract(Reference.CurrentLatch, ToneSignalLatch);
+    }
+
+    /*
+    ** MET at the tone, rounded to the nearest second...
+    */
+    ToneMET = CFE_TIME_Subtract(Reference.CurrentMET, SinceTone);
+    Seconds = ToneMET.Seconds;
+
+    if (ToneMET.Subseconds >= 0x80000000)
+    {
+        Seconds++;
+    }
+
+    return Seconds;
+}
+#endif /* CFE_PLATFORM_TIME_CFG_VIRTUAL */
+
 /*----------------------------------------------------------------
  *
  * Application-scope internal function

@@ -99,6 +99,7 @@ void UtTest_Setup(void)
     UT_ADD_TEST(Test_State);
     UT_ADD_TEST(Test_GetReference);
     UT_ADD_TEST(Test_Tone);
+    UT_ADD_TEST(Test_VirtualMET);
     UT_ADD_TEST(Test_1Hz);
     UT_ADD_TEST(Test_UnregisterSynchCallback);
     UT_ADD_TEST(Test_CleanUpApp);
@@ -2420,6 +2421,158 @@ void Test_Tone(void)
 #else
     UtAssert_NA("*Not tested* CFE_TIME_ToneUpdate() Invalid pending state, requires client configuration");
     UtAssert_NA("*Not tested* CFE_TIME_ToneUpdate() Pending state is FLYWHEEL, requires client configuration");
+#endif
+}
+
+/*
+** Test that the virtual MET follows elapsed time at every tone
+*/
+void Test_VirtualMET(void)
+{
+#if (CFE_PLATFORM_TIME_CFG_VIRTUAL == true)
+    volatile CFE_TIME_ReferenceState_t *RefState;
+    CFE_TIME_SysTime_t                  Latch;
+    CFE_TIME_SysTime_t                  DataLatch;
+
+    UtPrintf("Begin Test Virtual MET");
+
+    /* MET at the tone, rounded down */
+    UT_InitData();
+    RefState                                 = CFE_TIME_StartReferenceUpdate();
+    RefState->AtToneMET.Seconds              = 100;
+    RefState->AtToneMET.Subseconds           = 0;
+    RefState->AtToneDelay.Seconds            = 0;
+    RefState->AtToneDelay.Subseconds         = 0;
+    RefState->AtToneLatch.Seconds            = 10;
+    RefState->AtToneLatch.Subseconds         = 0;
+    CFE_TIME_Global.MaxLocalClock.Seconds    = 0;
+    CFE_TIME_Global.MaxLocalClock.Subseconds = 0;
+    CFE_TIME_FinishReferenceUpdate(RefState);
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(11, 250000);
+    Latch.Seconds    = 11;
+    Latch.Subseconds = CFE_TIME_Micro2SubSecs(200000);
+    UtAssert_UINT32_EQ(CFE_TIME_GetVirtualMETAtTone(Latch), 101);
+
+    /* MET at the tone, rounded up */
+    Latch.Seconds    = 10;
+    Latch.Subseconds = CFE_TIME_Micro2SubSecs(600000);
+    UtAssert_UINT32_EQ(CFE_TIME_GetVirtualMETAtTone(Latch), 101);
+
+    /* Local clock has rolled over between the tone and now */
+    UT_InitData();
+    RefState                                 = CFE_TIME_StartReferenceUpdate();
+    RefState->AtToneMET.Seconds              = 100;
+    RefState->AtToneMET.Subseconds           = 0;
+    RefState->AtToneLatch.Seconds            = 999;
+    RefState->AtToneLatch.Subseconds         = CFE_TIME_Micro2SubSecs(500000);
+    CFE_TIME_Global.MaxLocalClock.Seconds    = 1000;
+    CFE_TIME_Global.MaxLocalClock.Subseconds = 0;
+    CFE_TIME_FinishReferenceUpdate(RefState);
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(0, 600000);
+    Latch.Seconds    = 999;
+    Latch.Subseconds = CFE_TIME_Micro2SubSecs(900000);
+    UtAssert_UINT32_EQ(CFE_TIME_GetVirtualMETAtTone(Latch), 100);
+
+#if (CFE_PLATFORM_TIME_CFG_SERVER == true)
+    /* MET 1000 at the tone latched at 10.000 s, internal source */
+    UT_InitData();
+    RefState                                 = CFE_TIME_StartReferenceUpdate();
+    RefState->AtToneMET.Seconds              = 1000;
+    RefState->AtToneMET.Subseconds           = 0;
+    RefState->AtToneLatch.Seconds            = 10;
+    RefState->AtToneLatch.Subseconds         = 0;
+    RefState->ClockFlyState                  = CFE_TIME_FlywheelState_NO_FLY;
+    CFE_TIME_Global.MaxLocalClock.Seconds    = 0;
+    CFE_TIME_Global.MaxLocalClock.Subseconds = 0;
+    CFE_TIME_FinishReferenceUpdate(RefState);
+    CFE_TIME_Global.ToneSignalLatch.Seconds    = 10;
+    CFE_TIME_Global.ToneSignalLatch.Subseconds = 0;
+    CFE_TIME_Global.VirtualMET                 = 1000;
+    CFE_TIME_Global.ClockSource                = CFE_TIME_SourceSelect_INTERNAL;
+    CFE_TIME_Global.Forced2Fly                 = false;
+
+    /* A spurious pulse at 10.300 s is rejected and does not change the MET */
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(10, 300000);
+    Latch.Seconds    = 10;
+    Latch.Subseconds = CFE_TIME_Micro2SubSecs(300000);
+    UtAssert_INT32_EQ(CFE_TIME_Process1HzTone(Latch), CFE_STATUS_RANGE_ERROR);
+    UtAssert_UINT32_EQ(CFE_TIME_Global.VirtualMET, 1000);
+
+    /* The tone at 11.000 s follows the pulse by 0.7 s and is rejected too, but one second has passed */
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(11, 0);
+    Latch.Seconds    = 11;
+    Latch.Subseconds = 0;
+    UtAssert_INT32_EQ(CFE_TIME_Process1HzTone(Latch), CFE_STATUS_RANGE_ERROR);
+    UtAssert_UINT32_EQ(CFE_TIME_Global.VirtualMET, 1001);
+
+    /* The data packet 10 ms later is matched with that tone */
+    DataLatch.Seconds    = 11;
+    DataLatch.Subseconds = CFE_TIME_Micro2SubSecs(10000);
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(11, 10000);
+    CFE_TIME_ToneVerify(Latch, DataLatch);
+    RefState = CFE_TIME_GetReferenceState();
+    UtAssert_UINT32_EQ(RefState->AtToneMET.Seconds, 1001);
+    UtAssert_UINT32_EQ(RefState->AtToneLatch.Seconds, 11);
+
+    /* The tone at 12.000 s is missing: the one at 13.000 s is rejected, two seconds have passed */
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(13, 0);
+    Latch.Seconds = 13;
+    UtAssert_INT32_EQ(CFE_TIME_Process1HzTone(Latch), CFE_STATUS_RANGE_ERROR);
+    UtAssert_UINT32_EQ(CFE_TIME_Global.VirtualMET, 1003);
+    DataLatch.Seconds = 13;
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(13, 10000);
+    CFE_TIME_ToneVerify(Latch, DataLatch);
+    RefState = CFE_TIME_GetReferenceState();
+    UtAssert_UINT32_EQ(RefState->AtToneMET.Seconds, 1003);
+
+    /* The next tone is accepted and counts one second */
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(14, 0);
+    Latch.Seconds = 14;
+    UtAssert_INT32_EQ(CFE_TIME_Process1HzTone(Latch), CFE_SUCCESS);
+    UtAssert_UINT32_EQ(CFE_TIME_Global.VirtualMET, 1004);
+
+    /*
+     * Leaving flywheel: the reference was latched 10 ms into its second and
+     * this tone 1 ms into its second, so MET at the tone is 1005.991.  The
+     * tone that ends flywheel takes the nearest second, not the truncated one.
+     */
+    UT_InitData();
+    RefState                         = CFE_TIME_StartReferenceUpdate();
+    RefState->AtToneMET.Seconds      = 1003;
+    RefState->AtToneMET.Subseconds   = 0;
+    RefState->AtToneLatch.Seconds    = 13;
+    RefState->AtToneLatch.Subseconds = CFE_TIME_Micro2SubSecs(10000);
+    RefState->ClockFlyState          = CFE_TIME_FlywheelState_IS_FLY;
+    CFE_TIME_FinishReferenceUpdate(RefState);
+    CFE_TIME_Global.ToneSignalLatch.Seconds    = 15;
+    CFE_TIME_Global.ToneSignalLatch.Subseconds = CFE_TIME_Micro2SubSecs(1000);
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(16, 1000);
+    Latch.Seconds    = 16;
+    Latch.Subseconds = CFE_TIME_Micro2SubSecs(1000);
+    UtAssert_INT32_EQ(CFE_TIME_Process1HzTone(Latch), CFE_SUCCESS);
+    UtAssert_UINT32_EQ(CFE_TIME_Global.VirtualMET, 1006);
+    DataLatch.Seconds    = 16;
+    DataLatch.Subseconds = CFE_TIME_Micro2SubSecs(1500);
+    UT_ResetState(UT_KEY(CFE_PSP_GetTime));
+    UT_SetBSP_Time(16, 1500);
+    CFE_TIME_ToneVerify(Latch, DataLatch);
+    RefState = CFE_TIME_GetReferenceState();
+    UtAssert_UINT32_EQ(RefState->AtToneMET.Seconds, 1006);
+    UtAssert_INT32_EQ(RefState->ClockFlyState, CFE_TIME_FlywheelState_NO_FLY);
+#else
+    UtAssert_NA("*Not tested* Virtual MET across rejected tones, requires server configuration");
+#endif
+#else
+    UtAssert_NA("*Not tested* Virtual MET, requires virtual MET configuration");
 #endif
 }
 
