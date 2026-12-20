@@ -30,7 +30,7 @@
     <DataTypeSet>
 
       <EnumeratedDataType name="LogMode" shortDescription="Identifies handling of log messages after storage is filled" >
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="OVERWRITE" value="0" shortDescription="Overwrite Log Mode" />
           <Enumeration label="DISCARD" value="1" shortDescription="Discard Log Mode" />
@@ -46,7 +46,7 @@
       </EnumeratedDataType>
 
       <EnumeratedDataType name="AppType" shortDescription="Identifies type of CFE application">
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="CORE" value="1" shortDescription="CFE core application" />
           <Enumeration label="EXTERNAL"  value="2" shortDescription="CFE external application" />
@@ -55,7 +55,7 @@
       </EnumeratedDataType>
 
       <EnumeratedDataType name="RunStatus" shortDescription="Run Status and Exit Status identifiers">
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="UNDEFINED" value="0" shortDescription="Reserved value, should not be used"/>
           <Enumeration label="APP_RUN" value="1" shortDescription="Indicates that the Application should continue to run" />
@@ -85,7 +85,7 @@
 
             @note These are defined in order so that relational comparisons e.g. if (STATEA &lt; STATEB) are possible
         </LongDescription>
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="UNDEFINED"    value="0" shortDescription="reserved" />
           <Enumeration label="EARLY_INIT"   value="1" shortDescription="single threaded mode while setting up CFE itself" />
@@ -104,7 +104,7 @@
 
             @note These are defined in order so that relational comparisons e.g. if (STATEA &lt; STATEB) are possible
         </LongDescription>
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="UNDEFINED" value="0" shortDescription="Initial state before app thread is started" />
           <Enumeration label="EARLY_INIT" value="1" shortDescription="App thread has started, app performing early initialization of its own data" />
@@ -117,7 +117,7 @@
       </EnumeratedDataType>
 
       <EnumeratedDataType name="PerfTrigger" shortDescription="Performance Monitor trigger modes">
-        <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="START"  value="0" shortDescription="Trigger at start" />
           <Enumeration label="CENTER" value="1" shortDescription="Trigger at center" />
@@ -168,7 +168,7 @@
           a wider type is used for backward compatibility
           in binary formats of messages.
         </LongDescription>
-        <IntegerDataEncoding encoding="unsigned" sizeInBits="16"/>
+        <IntegerDataEncoding encoding="unsigned" sizeInBits="16" byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <Range>
           <MinMaxRange rangeType="inclusiveMinInclusiveMax" min="0" max="255"/>
         </Range>

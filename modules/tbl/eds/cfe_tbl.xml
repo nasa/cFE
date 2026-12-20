@@ -43,7 +43,7 @@
 
 
       <EnumeratedDataType name="BufferSelect" shortDescription="Selects the buffer to operate on for validate or dump commands">
-        <IntegerDataEncoding sizeInBits="16" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="16" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
            <Enumeration label="INACTIVE" value="0" shortDescription="Select the Inactive buffer for validate or dump" />
            <Enumeration label="ACTIVE" value="1" shortDescription="Select the Active buffer for validate or dump" />
@@ -61,7 +61,7 @@
         </EntryList>
       </ContainerDataType>
 
-      <!-- NOTE, this should preferably be declared with CFE_FS/Header as a base type, 
+      <!-- NOTE, this should preferably be declared with CFE_FS/Header as a base type,
           and set the expected file type as a constraint in that header -->
       <ContainerDataType name="CombinedFileHdr" shortDescription="CFE_TBL_CombinedFileHdr">
         <LongDescription>

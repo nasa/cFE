@@ -56,6 +56,48 @@
 #define DEFAULT_CFE_PLATFORM_TIME_CFG_CLIENT false
 
 /**
+**  \cfetimecfg Server Tone Latch
+**
+**  \par Description:
+**       This configuration parameter selects whether the Time client manages a
+**       1PPS tone ISR and Task or if it uses the tone signal latch data
+**       from the tone signal packet from the server. This is useful for
+**       running multiple instances of cFS on one operating system, usually
+**       when each instance is running in its own process. The intention is
+**       to only need a single PPS source on the operating system.
+**
+**
+**  \par Limits
+**       This option should only be enabled if CFE_PLATFORM_TIME_CLIENT is true
+*/
+#define CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH         CFE_PLATFORM_TIME_CFGVAL(CFG_SERVER_TONE_LATCH)
+#define DEFAULT_CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH false
+
+/*
+**  \cfetimecfg Disable Local 1Hz task
+**
+**  \par Description:
+**       This configuration parameter selects whether the Time task creates a
+**       local 1hz task to drive the 1hz state machine, or if it relies
+**       on an external app like the cFS Scheduler to send the 1hz state
+**       machine packet. This option can support specific Time mission use
+**       cases, but generally should be left at false for default cFS use cases.
+**
+**  \par Limits
+**       If set to false, the Time module will create the OSAL timer and local
+**       1Hz task that drives the Time 1Hz state machine (default).
+**       If set to true, the Time module will exclude the OSAL timer, local 1Hz ISR
+**       (callback) and the Local 1Hz task. An external source such as the scheduler
+**       will have to send the packet to drive the 1hz state machine. Note that the
+**       external source that sends this packet cannot depend on the TIME 1hz callback
+**       (in the case of the cFS SCH app) especially if the FAKE_TONE option is used.
+**       In addition, the cFS SCH_LAB app cannot send this packet since it
+**       depends on the packet for syncronization.
+*/
+#define CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ         CFE_PLATFORM_TIME_CFGVAL(CFG_DISABLE_LOCAL_1HZ)
+#define DEFAULT_CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ false
+
+/**
 **  \cfetimecfg Local MET or Virtual MET Selection for Time Servers
 **
 **  \par Description:

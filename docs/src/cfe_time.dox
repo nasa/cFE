@@ -29,6 +29,8 @@
        <LI> \subpage cfetimeugtoneorder <BR>
        <LI> \subpage cfetimeugtonewindow <BR>
        <LI> \subpage cfetimeugserver <BR>
+       <LI> \subpage cfetimeuglatchservertone <BR>
+       <LI> \subpage cfetimeugdisablelocal1hz <BR>
        <LI> \subpage cfetimeugendian <BR>
        <LI> \subpage cfetimeugvirtualmet <BR>
        <LI> \subpage cfetimeugsource <BR>
@@ -341,6 +343,65 @@
   \sa #CFE_PLATFORM_TIME_CFG_SERVER, #CFE_PLATFORM_TIME_CFG_CLIENT
 **/
 
+/**
+  \page cfetimeuglatchservertone Latch the Tone Signal Time on the Server
+
+  The option to Configure TIME to latch the tone signal time on the server can be
+  useful if one or more TIME clients are running on the same operating system as the
+  TIME server. When used on the client, this option eliminates the 1hz tone ISR/callback
+  and the 1hz tone task. This option was added to support a use case where there are
+  multiple cFS instances running on a single operating system such as Linux or QNX,
+  and the instances are communicating via Software Bus Network.
+  With this use case, the server instance of cFS manages the 1hz, keeping potentially
+  up to dozens of cFE time clients from also having a 1PPS interrupt and task on the
+  same physical processor card. With this configuration, one instance of the cFS must
+  be configured as a TIME server and the remaining cFS instances should be configured as
+  TIME clients with this option set to true.
+  Depending on the latency of the interconnect (such as SBN), and the OS, the user
+  may wish to increase the option CFE_MISSION_TIME_MAX_ELAPSED.
+
+  Set the following definition to TRUE only for TIME clients that wish to use the
+  tone signal time that was latched on the server.
+
+  \verbatim
+  #define CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH TRUE
+  \endverbatim
+
+  \sa #CFE_PLATFORM_TIME_CFG_SERVER, #CFE_PLATFORM_TIME_CFG_CLIENT, #CFE_MISSION_TIME_MAX_ELAPSED
+**/
+
+/**
+  \page cfetimeugdisablelocal1hz Disable the Local 1hz Processing Timer and Thread
+
+  The option to disable the local 1hz processing timer and thread can be useful for
+  specific use cases such as one or more TIME clients are running on the same operating
+  system as the TIME server. By default the local 1hz timer, ISR/callback, and local 1hz
+  task is used to send the CFE_TIME_ONEHZ_CMD_MID packet to the TIME task main task to
+  drive the 1hz statem machine processing.
+  When set to TRUE this option eliminates the local 1hz timer, ISR/callback and local 1hz task.
+  When setting this option to TRUE the local 1hz command that drives the TIME 1hz processing
+  loop must be sent from an external source. Options for the external source of the packet
+  include, but are not limited to, the cFS Scheduler app or a TIME server.
+  When using this option and sending the CFE_TIME_ONEHZ_CMD_MID packet from an external app,
+  make sure that the sending app does not depend on receiving a time packet or does not use
+  the 1PPS callback, especially if the FAKE_TONE option is also being used. Here are a couple
+  of specific examples: First, when sending the packet from the cFS Scheduler app when the
+  FAKE_TONE option is selected, it may cause a circular dependancy, especially if the cFS
+  Scheduler app syncronizes its major frame using the 1Hz callback to TIME. Note that there
+  is a version of the sch_custom.c code that does not depend on this 1Hz callback to TIME.
+  Second, this packet cannot be sent from the the current cFS SCH_LAB app. The cFS SCH_LAB
+  app subscribes to this packet for syncronization, so it cannot both subscribe to it and
+  send the packet.
+
+  Set the following definition to TRUE only for TIME clients or servers that wish to
+  use drive the TIME 1hz state machine from an external source.
+
+  \verbatim
+  #define CFE_PLATFORM_TIME_CFG_DISABLE_LOCAL_1HZ TRUE
+  \endverbatim
+
+  \sa #CFE_PLATFORM_TIME_CFG_SERVER, #CFE_PLATFORM_TIME_CFG_CLIENT, #CFE_MISSION_TIME_CFG_FAKE_TONE, #CFE_MISSION_TIME_MAX_ELAPSED, #CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH
+**/
 /**
   \page cfetimeugendian Specifying Time Tone Byte Order
 

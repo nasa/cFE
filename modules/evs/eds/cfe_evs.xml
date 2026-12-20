@@ -46,7 +46,7 @@
       </EnumeratedDataType>
 
       <EnumeratedDataType name="EventType" shortDescription="Identifies type of event message" >
-        <IntegerDataEncoding sizeInBits="16" encoding="unsigned" />
+        <IntegerDataEncoding sizeInBits="16" encoding="unsigned" byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
         <EnumerationList>
           <Enumeration label="DEBUG" value="1" shortDescription="Events that are intended only for debugging, not nominal operations" />
           <Enumeration label="INFORMATION" value="2" shortDescription="Events that identify a state change or action that is not an error" />
@@ -847,7 +847,7 @@
           - \b \c \EVS_CMDEC - command error counter will increment
           - An Error specific event message
 
-          \par  Criticality               
+          \par  Criticality
           Setting an application's event filter mask is not particularly hazardous,
           as the result may be shutting off unnecessary event messages and possible
           event flooding of the system.  However, inappropriately setting an

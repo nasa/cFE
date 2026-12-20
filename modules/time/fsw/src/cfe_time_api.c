@@ -567,7 +567,7 @@ uint32 CFE_TIME_Micro2SubSecs(uint32 MicroSeconds)
  *-----------------------------------------------------------------*/
 CFE_Status_t CFE_TIME_Print(char *PrintBuffer, CFE_TIME_SysTime_t TimeToPrint)
 {
-    size_t    FmtLen = 0;
+    size_t    FmtLen;
     uint32    Micros = (CFE_TIME_Sub2MicroSecs(TimeToPrint.Subseconds) + CFE_MISSION_TIME_EPOCH_MICROS) / 10;
     struct tm tm     = { 0 };
 
@@ -604,10 +604,12 @@ CFE_Status_t CFE_TIME_Print(char *PrintBuffer, CFE_TIME_SysTime_t TimeToPrint)
  *-----------------------------------------------------------------*/
 void CFE_TIME_ExternalTone(void)
 {
+#if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == false)
     /*
     ** Call tone signal ISR (OK if called from non-ISR context)...
     */
     CFE_TIME_Tone1HzISR();
+#endif
 }
 
 /*----------------------------------------------------------------

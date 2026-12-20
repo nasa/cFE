@@ -97,6 +97,8 @@ void Test_TA_SetStartupAffinity_OsDefaultSuccess(void);
 void Test_TA_SetStartupAffinity_OsDefaultGetError(void);
 void Test_TA_SetStartupAffinity_MaskSuccess(void);
 void Test_TA_SetStartupAffinity_MaskSetError(void);
+void Test_TA_SetStartupAffinity_SetPrioritySuccess(void);
+void Test_TA_SetStartupAffinity_SetPriorityError(void);
 void Test_TA_SetStartupAffinity_MaskGetError(void);
 void Test_TA_SetStartupAffinity_InvalidType(void);
 void Test_TA_SetStartupAffinity_TableFull(void);
