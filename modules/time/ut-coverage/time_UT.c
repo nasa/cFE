@@ -2437,6 +2437,7 @@ void Test_1Hz(void)
     CFE_TIME_SysTime_t                  time1;
     CFE_TIME_SysTime_t                  time2;
     volatile CFE_TIME_ReferenceState_t *RefState;
+    CFE_TIME_Reference_t                Reference;
 #if (CFE_PLATFORM_TIME_CFG_SERVER_TONE_LATCH == true)
     CFE_TIME_SysTime_t TempToneSignalLatch = { 1, 0 };
 #endif
@@ -2512,6 +2513,37 @@ void Test_1Hz(void)
     UtAssert_UINT32_EQ(RefState->AtToneMET.Seconds,
                        time1.Seconds + CFE_PLATFORM_TIME_CFG_LATCH_FLY + delSec - time2.Seconds);
     UtAssert_UINT32_EQ(RefState->AtToneLatch.Seconds, 0);
+
+    /* Test that the flywheel MET/latch update does not change the current
+     * time when a nonzero tone delay is in effect (on a time client the delay
+     * is added on top of the MET at the tone, so it must not be folded into it)
+     *
+     * Note the CFE_PSP_GetTime() stub returns a fixed local time of 100.0002 sec
+     */
+    UT_InitData();
+    RefState                               = CFE_TIME_StartReferenceUpdate();
+    RefState->AtToneDelay.Seconds          = 0;
+    RefState->AtToneDelay.Subseconds       = 0x40000000; /* 0.25 sec */
+    RefState->DelayDirection               = CFE_TIME_AdjustDirection_ADD;
+    RefState->AtToneMET.Seconds            = 11;
+    RefState->AtToneMET.Subseconds         = 0;
+    CFE_TIME_Global.OneHzAdjust.Seconds    = 0;
+    CFE_TIME_Global.OneHzAdjust.Subseconds = 0;
+    RefState->AtToneLatch.Seconds          = 100 - CFE_PLATFORM_TIME_CFG_LATCH_FLY - delSec;
+    RefState->AtToneLatch.Subseconds       = 0;
+    RefState->ClockFlyState                = CFE_TIME_FlywheelState_IS_FLY;
+    CFE_TIME_FinishReferenceUpdate(RefState);
+    CFE_TIME_GetReference(&Reference);
+    time1 = Reference.CurrentMET;
+    time2 = CFE_TIME_Add(Reference.AtToneMET, Reference.TimeSinceTone);
+    CFE_TIME_Local1HzStateMachine();
+    RefState = CFE_TIME_GetReferenceState();
+    UtAssert_UINT32_EQ(RefState->AtToneLatch.Seconds, 100);
+    UtAssert_UINT32_EQ(RefState->AtToneMET.Seconds, time2.Seconds);
+    UtAssert_UINT32_EQ(RefState->AtToneMET.Subseconds, time2.Subseconds);
+    CFE_TIME_GetReference(&Reference);
+    UtAssert_UINT32_EQ(Reference.CurrentMET.Seconds, time1.Seconds);
+    UtAssert_UINT32_EQ(Reference.CurrentMET.Subseconds, time1.Subseconds);
 
     /* Test the tone signal ISR when the tone doesn't occur ~1 second after
      * the previous one
