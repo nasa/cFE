@@ -1251,8 +1251,13 @@ void CFE_TIME_Local1HzStateMachine(void)
             **    We can handle a simple roll-over but need to prevent
             **    the local clock from completely wrapping around the
             **    time latched at the tone.
+            **
+            ** Note: Reference.CurrentMET cannot be stored here directly.
+            **    On a time client it also includes the tone delay, which
+            **    CFE_TIME_GetReference() adds on top of the MET at the tone,
+            **    so storing it would apply the delay a second time.
             */
-            NextState->AtToneMET   = Reference.CurrentMET;
+            NextState->AtToneMET   = CFE_TIME_Add(Reference.AtToneMET, Reference.TimeSinceTone);
             NextState->AtToneLatch = Reference.CurrentLatch;
 
             /*
