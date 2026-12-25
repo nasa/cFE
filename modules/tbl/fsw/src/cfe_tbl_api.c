@@ -302,11 +302,10 @@ CFE_Status_t CFE_TBL_Load(CFE_TBL_Handle_t TblHandle, CFE_TBL_SrcEnum_t SrcType,
 
     if (Status == CFE_SUCCESS)
     {
-        /* As all ops are confined to this registry entry alone, release the lock */
-        CFE_TBL_TxnUnlockRegistry(&Txn);
-
         /* Perform a sanity check on the table state */
         Status = CFE_TBL_ValidateLoadRequest(&Txn, SrcType);
+
+        CFE_TBL_TxnUnlockRegistry(&Txn);
     }
 
     if (Status == CFE_SUCCESS)
